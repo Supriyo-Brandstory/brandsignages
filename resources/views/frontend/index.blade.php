@@ -1373,9 +1373,9 @@
     </section>
 
     <!-- Marketing Platforms Section (Brand Theme) -->
-    <section class="marketing-platforms-section">
+    <!--<section class="marketing-platforms-section">
         <div class="container">
-            <!-- Section Header -->
+            
             <div class="row mb-5">
                 <div class="col-lg-10 col-xl-9">
                     <span class="mps-subtitle-badge">
@@ -1390,12 +1390,12 @@
                 </div>
             </div>
 
-            <!-- Tabs and Content Panels -->
+            
             <div class="row g-4 align-items-stretch">
-                <!-- Left Column: Navigation Tabs & Mobile Inline Content -->
+                
                 <div class="col-lg-5 col-md-12">
                     <div class="mps-tabs-list" role="tablist" aria-label="Marketing Platforms">
-                        <!-- 01: Google Marketing -->
+                        
                         <div class="mps-tab-wrapper">
                             <button type="button" class="mps-tab-item active" role="tab" data-target="tab-google" aria-selected="true" aria-controls="tab-google">
                                 <div class="mps-tab-left">
@@ -1407,7 +1407,7 @@
                                     <i class="fa-brands fa-google"></i>
                                 </div>
                             </button>
-                            <!-- Mobile Inline Content for Tab 1 -->
+                            
                             <div class="mps-mobile-content d-lg-none active" id="mobile-tab-google">
                                 <div class="mps-mobile-card">
                                     <div class="mps-panel-tag">
@@ -1444,7 +1444,7 @@
                             </div>
                         </div>
 
-                        <!-- 02: Facebook Marketing -->
+                        
                         <div class="mps-tab-wrapper">
                             <button type="button" class="mps-tab-item" role="tab" data-target="tab-facebook" aria-selected="false" aria-controls="tab-facebook">
                                 <div class="mps-tab-left">
@@ -1456,7 +1456,7 @@
                                     <i class="fa-brands fa-facebook-f"></i>
                                 </div>
                             </button>
-                            <!-- Mobile Inline Content for Tab 2 -->
+                            
                             <div class="mps-mobile-content d-lg-none" id="mobile-tab-facebook">
                                 <div class="mps-mobile-card">
                                     <div class="mps-panel-tag">
@@ -1493,7 +1493,7 @@
                             </div>
                         </div>
 
-                        <!-- 03: Instagram Marketing -->
+                        
                         <div class="mps-tab-wrapper">
                             <button type="button" class="mps-tab-item" role="tab" data-target="tab-instagram" aria-selected="false" aria-controls="tab-instagram">
                                 <div class="mps-tab-left">
@@ -1505,7 +1505,7 @@
                                     <i class="fa-brands fa-instagram"></i>
                                 </div>
                             </button>
-                            <!-- Mobile Inline Content for Tab 3 -->
+                            
                             <div class="mps-mobile-content d-lg-none" id="mobile-tab-instagram">
                                 <div class="mps-mobile-card">
                                     <div class="mps-panel-tag">
@@ -1542,7 +1542,7 @@
                             </div>
                         </div>
 
-                        <!-- 04: LinkedIn Marketing -->
+                      
                         <div class="mps-tab-wrapper">
                             <button type="button" class="mps-tab-item" role="tab" data-target="tab-linkedin" aria-selected="false" aria-controls="tab-linkedin">
                                 <div class="mps-tab-left">
@@ -1554,7 +1554,7 @@
                                     <i class="fa-brands fa-linkedin-in"></i>
                                 </div>
                             </button>
-                            <!-- Mobile Inline Content for Tab 4 -->
+                            
                             <div class="mps-mobile-content d-lg-none" id="mobile-tab-linkedin">
                                 <div class="mps-mobile-card">
                                     <div class="mps-panel-tag">
@@ -1591,7 +1591,7 @@
                             </div>
                         </div>
 
-                        <!-- 05: TikTok Marketing -->
+                        
                         <div class="mps-tab-wrapper">
                             <button type="button" class="mps-tab-item" role="tab" data-target="tab-tiktok" aria-selected="false" aria-controls="tab-tiktok">
                                 <div class="mps-tab-left">
@@ -1603,7 +1603,7 @@
                                     <i class="fa-brands fa-tiktok"></i>
                                 </div>
                             </button>
-                            <!-- Mobile Inline Content for Tab 5 -->
+                            
                             <div class="mps-mobile-content d-lg-none" id="mobile-tab-tiktok">
                                 <div class="mps-mobile-card">
                                     <div class="mps-panel-tag">
@@ -1640,7 +1640,7 @@
                             </div>
                         </div>
 
-                        <!-- 06: Amazon and Noon Ads -->
+                       
                         <div class="mps-tab-wrapper">
                             <button type="button" class="mps-tab-item" role="tab" data-target="tab-amazon" aria-selected="false" aria-controls="tab-amazon">
                                 <div class="mps-tab-left">
@@ -1652,7 +1652,7 @@
                                     <i class="fa-solid fa-cart-shopping"></i>
                                 </div>
                             </button>
-                            <!-- Mobile Inline Content for Tab 6 -->
+                            
                             <div class="mps-mobile-content d-lg-none" id="mobile-tab-amazon">
                                 <div class="mps-mobile-card">
                                     <div class="mps-panel-tag">
@@ -1691,10 +1691,10 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Detail Panels (Desktop Only) -->
+                
                 <div class="col-lg-7 col-md-12 d-none d-lg-block">
                     <div class="mps-content-card">
-                        <!-- Panel 1: Google Marketing -->
+                        
                         <div class="mps-panel active" id="tab-google" role="tabpanel">
                             <div class="mps-panel-tag">
                                 <i class="fa-brands fa-google text-danger"></i> Google Partner Agency
@@ -1728,7 +1728,7 @@
                             </div>
                         </div>
 
-                        <!-- Panel 2: Facebook Marketing -->
+                        
                         <div class="mps-panel" id="tab-facebook" role="tabpanel">
                             <div class="mps-panel-tag">
                                 <i class="fa-brands fa-facebook-f text-primary"></i> Meta Business Partner
@@ -1762,7 +1762,7 @@
                             </div>
                         </div>
 
-                        <!-- Panel 3: Instagram Marketing -->
+                      
                         <div class="mps-panel" id="tab-instagram" role="tabpanel">
                             <div class="mps-panel-tag">
                                 <i class="fa-brands fa-instagram text-danger"></i> Visual Brand Growth
@@ -1796,7 +1796,7 @@
                             </div>
                         </div>
 
-                        <!-- Panel 4: LinkedIn Marketing -->
+                    
                         <div class="mps-panel" id="tab-linkedin" role="tabpanel">
                             <div class="mps-panel-tag">
                                 <i class="fa-brands fa-linkedin-in text-info"></i> B2B Enterprise Growth
@@ -1830,7 +1830,7 @@
                             </div>
                         </div>
 
-                        <!-- Panel 5: TikTok Marketing -->
+                        
                         <div class="mps-panel" id="tab-tiktok" role="tabpanel">
                             <div class="mps-panel-tag">
                                 <i class="fa-brands fa-tiktok text-dark"></i> Viral Video Scale
@@ -1864,7 +1864,7 @@
                             </div>
                         </div>
 
-                        <!-- Panel 6: Amazon and Noon Ads -->
+                       
                         <div class="mps-panel" id="tab-amazon" role="tabpanel">
                             <div class="mps-panel-tag">
                                 <i class="fa-solid fa-cart-shopping text-warning"></i> Marketplace Domination
@@ -1901,12 +1901,12 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section>-->
 
     <!-- Agency Comparison Section (Brand Theme) -->
-    <section class="agency-comparison-section">
+    <!--<section class="agency-comparison-section">
         <div class="container">
-            <!-- Section Header -->
+            
             <div class="row mb-4">
                 <div class="col-lg-10 col-xl-9">
                     <span class="comp-subtitle-badge">
@@ -1921,7 +1921,7 @@
                 </div>
             </div>
 
-            <!-- Comparison Table Card -->
+            
             <div class="comp-table-wrapper">
                 <div class="comp-table-responsive">
                     <table class="comp-table">
@@ -1937,7 +1937,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Row 1 -->
+                            
                             <tr>
                                 <td class="td-feature">Dubai & UAE Market Expertise</td>
                                 <td class="td-highlight">
@@ -1951,7 +1951,7 @@
                                 </td>
                             </tr>
 
-                            <!-- Row 2 -->
+                          
                             <tr>
                                 <td class="td-feature">Full-Service Marketing Experience</td>
                                 <td class="td-highlight">
@@ -1965,7 +1965,7 @@
                                 </td>
                             </tr>
 
-                            <!-- Row 3 -->
+                           
                             <tr>
                                 <td class="td-feature">In-house Marketing and Production Team</td>
                                 <td class="td-highlight">
@@ -1979,7 +1979,7 @@
                                 </td>
                             </tr>
 
-                            <!-- Row 4 -->
+                            
                             <tr>
                                 <td class="td-feature">AI-Led Marketing Expertise</td>
                                 <td class="td-highlight">
@@ -1993,7 +1993,7 @@
                                 </td>
                             </tr>
 
-                            <!-- Row 5 -->
+                         
                             <tr>
                                 <td class="td-feature">Cutting-Edge Tech Adoption</td>
                                 <td class="td-highlight">
@@ -2007,7 +2007,7 @@
                                 </td>
                             </tr>
 
-                            <!-- Row 6 -->
+                           
                             <tr>
                                 <td class="td-feature">Niche Expertise in Every Industry</td>
                                 <td class="td-highlight">
@@ -2021,7 +2021,7 @@
                                 </td>
                             </tr>
 
-                            <!-- Row 7 -->
+                         
                             <tr>
                                 <td class="td-feature">Cost Efficiency and ROI Delivery</td>
                                 <td class="td-highlight">
@@ -2035,7 +2035,7 @@
                                 </td>
                             </tr>
 
-                            <!-- Row 8 -->
+                         
                             <tr>
                                 <td class="td-feature">Accurate Conversion Tracking</td>
                                 <td class="td-highlight">
@@ -2053,7 +2053,7 @@
                 </div>
             </div>
 
-            <!-- Bottom CTA Row -->
+           
             <div class="comp-bottom-cta">
                 <div class="comp-bottom-cta-text">
                     <h4>Looking for proven marketing that actually moves the needle?</h4>
@@ -2065,51 +2065,50 @@
                 </button>
             </div>
         </div>
-    </section>
+    </section>-->
 
-    <!-- Premium Social Feed Showcase Section -->
+    <!-- 
     <section class="premium-social-feed-section">
         <div class="container">
             <div class="row align-items-center">
-                <!-- Left Side: 3-Column Endless Scrolling Grid of Images -->
                 <div class="col-lg-8">
                     <div class="premium-social-grid">
-                        <!-- Column 1: Upwards (di-01 to di-04) -->
+                     
                         <div class="scroll-column column-up">
                             <div class="scroll-track">
                                 <img src="{{ asset('frontend/Images/di-01.webp') }}" alt="Showcase 1" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-02.webp') }}" alt="Showcase 2" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-03.webp') }}" alt="Showcase 3" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-04.webp') }}" alt="Showcase 4" loading="lazy" decoding="async">
-                                <!-- Loop repeats for seamless transition -->
+                                
                                 <img src="{{ asset('frontend/Images/di-01.webp') }}" alt="Showcase 1" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-02.webp') }}" alt="Showcase 2" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-03.webp') }}" alt="Showcase 3" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-04.webp') }}" alt="Showcase 4" loading="lazy" decoding="async">
                             </div>
                         </div>
-                        <!-- Column 2: Downwards (di-05 to di-08) -->
+                      
                         <div class="scroll-column column-down">
                             <div class="scroll-track">
                                 <img src="{{ asset('frontend/Images/di-05.webp') }}" alt="Showcase 5" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-06.webp') }}" alt="Showcase 6" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-07.webp') }}" alt="Showcase 7" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-08.webp') }}" alt="Showcase 8" loading="lazy" decoding="async">
-                                <!-- Loop repeats for seamless transition -->
+                               
                                 <img src="{{ asset('frontend/Images/di-05.webp') }}" alt="Showcase 5" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-06.webp') }}" alt="Showcase 6" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-07.webp') }}" alt="Showcase 7" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-08.webp') }}" alt="Showcase 8" loading="lazy" decoding="async">
                             </div>
                         </div>
-                        <!-- Column 3: Upwards (di-09 to di-12) -->
+                       
                         <div class="scroll-column column-up">
                             <div class="scroll-track">
                                 <img src="{{ asset('frontend/Images/di-09.webp') }}" alt="Showcase 9" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-10.webp') }}" alt="Showcase 10" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-11.webp') }}" alt="Showcase 11" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-12.webp') }}" alt="Showcase 12" loading="lazy" decoding="async">
-                                <!-- Loop repeats for seamless transition -->
+                              
                                 <img src="{{ asset('frontend/Images/di-09.webp') }}" alt="Showcase 9" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-10.webp') }}" alt="Showcase 10" loading="lazy" decoding="async">
                                 <img src="{{ asset('frontend/Images/di-11.webp') }}" alt="Showcase 11" loading="lazy" decoding="async">
@@ -2119,13 +2118,13 @@
                     </div>
                 </div>
 
-                <!-- Right Side: Brand Story Join Community -->
+                
                 <div class="col-lg-4">
                     <div class="premium-social-brand-wrap">
                         <h2 class="premium-social-brand-title">BRAND SIGNAGES</h2>
                         <p class="premium-social-join-text">#1 Sign Board Manufacturer in Bangalore</p>
                         <div class="premium-social-icons-row">
-                            <!-- Instagram -->
+                           
                             <a href="https://www.instagram.com/brandsignages/" target="_blank"
                                 class="premium-social-icon-link" aria-label="Instagram">
                                 <svg viewBox="0 0 24 24">
@@ -2133,7 +2132,7 @@
                                         d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
                                 </svg>
                             </a>
-                            <!-- Facebook -->
+                            
                             <a href="https://www.facebook.com/BrandSignagesIndia/" target="_blank"
                                 class="premium-social-icon-link" aria-label="Facebook">
                                 <svg viewBox="0 0 24 24">
@@ -2141,7 +2140,7 @@
                                         d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
                                 </svg>
                             </a>
-                            <!-- LinkedIn -->
+                         
                             <a href="https://www.linkedin.com/company/brandsignages/" target="_blank"
                                 class="premium-social-icon-link" aria-label="LinkedIn">
                                 <svg viewBox="0 0 24 24">
@@ -2149,7 +2148,7 @@
                                         d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                                 </svg>
                             </a>
-                            <!-- YouTube -->
+                           
                             <a href="https://www.youtube.com/@BrandSignages" target="_blank"
                                 class="premium-social-icon-link" aria-label="YouTube">
                                 <svg viewBox="0 0 24 24">
@@ -2157,7 +2156,7 @@
                                         d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.108C19.53 3.5 12 3.5 12 3.5s-7.53 0-9.388.555A3.002 3.002 0 0 0 .502 6.163C0 8.07 0 12 0 12s0 3.93.502 5.837a3.002 3.002 0 0 0 2.11 2.108C4.47 20.5 12 20.5 12 20.5s7.53 0 9.388-.555a3.002 3.002 0 0 0 2.11-2.108C24 15.93 24 12 24 12s0-3.93-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                                 </svg>
                             </a>
-                            <!-- Pinterest -->
+                          
                             <a href="https://in.pinterest.com/brandsignages/" target="_blank"
                                 class="premium-social-icon-link" aria-label="Pinterest">
                                 <svg viewBox="0 0 24 24">
@@ -2170,12 +2169,11 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section>-->
 
     <!-- Real Estate Digital Marketing: Where You Should Invest Section -->
-    <section class="real-estate-investment-section">
+    <!--<section class="real-estate-investment-section">
         <div class="container">
-            <!-- Section Header -->
             <div class="row mb-5">
                 <div class="col-lg-10 col-xl-9">
                     <span class="rei-subtitle-badge">
@@ -2190,12 +2188,11 @@
                 </div>
             </div>
 
-            <!-- Two-Column Accordion Grid (7 + 7) -->
             <div class="row g-4">
-                <!-- Left Column (Items 1 to 7) -->
+                
                 <div class="col-lg-6 col-md-12">
                     <div class="rei-accordion-list">
-                        <!-- Item 1: Local SEO and Google Business Profile -->
+                        
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2211,7 +2208,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 2: Virtual Tours and 3D Walkthroughs -->
+                       
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2227,7 +2224,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 3: PPC and Google Ads for Listings -->
+                        
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2243,7 +2240,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 4: Social Media Marketing and Video -->
+                    
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2259,7 +2256,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 5: CRM and Lead Nurturing Automation -->
+                       
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2275,7 +2272,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 6: Chatbots and AI Lead Qualification -->
+                    
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2291,7 +2288,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 7: Email Marketing and Drip Campaigns -->
+                        
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2309,10 +2306,10 @@
                     </div>
                 </div>
 
-                <!-- Right Column (Items 8 to 14) -->
+               
                 <div class="col-lg-6 col-md-12">
                     <div class="rei-accordion-list">
-                        <!-- Item 8: Content Marketing and Blogging -->
+                     
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2328,7 +2325,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 9: Reputation Management and Reviews -->
+                      
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2344,7 +2341,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 10: Retargeting and Programmatic Ads -->
+                   
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2360,7 +2357,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 11: Drone Photography and Aerial Content -->
+                     
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2376,7 +2373,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 12: Voice Search Optimization -->
+                       
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2392,7 +2389,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 13: Marketing Analytics and ROI Tracking -->
+                    
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2408,7 +2405,7 @@
                             </div>
                         </div>
 
-                        <!-- Item 14: Mobile-First Property Search -->
+                        
                         <div class="rei-accordion-item">
                             <button type="button" class="rei-accordion-header" aria-expanded="false">
                                 <div class="rei-header-left">
@@ -2427,7 +2424,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section>-->
 
     <section class="new_testimonial-swiper-section">
         <div class="container">
