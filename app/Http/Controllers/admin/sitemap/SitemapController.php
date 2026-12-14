@@ -43,17 +43,6 @@ class SitemapController extends Controller
             ['sitemap' => $cleaned]
         );
 
-        // Also sync public/sitemap.xml
-        try {
-            $fullXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-                . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n"
-                . "        xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n"
-                . "        xsi:schemaLocation=\"http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd\">\n"
-                . $cleaned . "\n"
-                . "</urlset>\n";
-            \Illuminate\Support\Facades\File::put(public_path('sitemap.xml'), $fullXml);
-        } catch (\Throwable $e) {}
-
         return redirect()->route('sitemap.index')->with('success', 'Sitemap updated successfully.');
     }
 

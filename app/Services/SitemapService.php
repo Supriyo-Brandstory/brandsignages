@@ -201,29 +201,13 @@ class SitemapService
     }
 
     /**
-     * Save sitemap to database and also update public/sitemap.xml if wanted.
+     * Save sitemap to database.
      */
     protected static function saveSitemap(Sitemap $record, string $content): void
     {
         $cleaned = self::sanitizeContent($content);
         $record->sitemap = $cleaned;
         $record->save();
-
-        // Also write full XML to public/sitemap.xml so web servers can serve it directly
-        try {
-            $fullXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-                . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n"
-                . "        xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n"
-                . "        xsi:schemaLocation=\"http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd\">\n"
-                . $cleaned . "\n"
-                . "</urlset>\n";
-
-            $path = public_path('sitemap.xml');
-            File::put($path, $fullXml);
-            @chmod($path, 0666);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Sitemap file write: ' . $e->getMessage());
-        }
     }
 
     /**
