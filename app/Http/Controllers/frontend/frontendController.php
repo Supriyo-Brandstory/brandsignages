@@ -822,7 +822,7 @@ class frontendController extends Controller
             $fullMessage = (!empty($fullMessage) ? $fullMessage . "\nLocation: " : "Location: ") . $location;
         }
 
-        $apiToken = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjcxNjk4ODUyMCwiYWFpIjoxMSwidWlkIjo3ODE2NDU5OCwiaWFkIjoiMjAyNi0xMC0yM1QwNjozMjoxMS4wMDBaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6MzAzMTc0NjksInJnbiI6ImFwc2UyIn0.mocTgX7fDQj4B7h_6_HzYj2jS5pvXE3KvWQjhabiS9c';
+        $apiToken = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjczMjczNzIxNCwiYWFpIjoxMSwidWlkIjo3ODE2NDU5OCwiaWFkIjoiMjAyNi0xMi0xNFQwNjoyMjozMS4wMDBaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6MzAzMTc0NjksInJnbiI6ImFwc2UyIn0.uUhy7L_4-wfFLChK_1NVbqzCwsEcXqMlYpj0TaMDcCI';
 
         $columnValues = [
             "text_mm0rryke"      => $first_name,
