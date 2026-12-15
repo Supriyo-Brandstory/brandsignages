@@ -37,6 +37,8 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
     Route::post('/categories/update-order', [CategoryController::class, 'updateOrder'])->name('mcategories.updateOrder');
     Route::get('categories/{id}/edit/{type}', [CategoryController::class, 'edit'])->name('mcategories.edit');
     Route::delete('subcategories/{id}', [CategoryController::class, 'subcategorydestroy'])->name('subcategories.destroy');
+    Route::post('/blogs/bulk-upload', [BlogController::class, 'bulkUpload'])->name('blogs.bulk-upload');
+    Route::get('/blogs/sample-file', [BlogController::class, 'downloadSampleFile'])->name('blogs.sample-file');
     route::resource('blogs', BlogController::class);
     Route::delete('blogs/{id}/gallery/{index}', [BlogController::class, 'deleteGalleryImage'])->name('blogs.deleteGalleryImage');
     route::resource('contacts', contactController::class);
