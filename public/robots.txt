@@ -12,6 +12,7 @@ Disallow: /composer.json
 Disallow: /composer.lock
 Disallow: /package.json
 Disallow: /package-lock.json
+Disallow: /captcha/
 
 Sitemap: https://brandsignages.com/sitemap.xml
 
