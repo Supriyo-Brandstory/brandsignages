@@ -667,7 +667,7 @@
                     <h5 class="fw-bold">Quick Links</h5>
                     <ul class="list-unstyled">
                         <li><a href="/" class="text-decoration-none">Home</a></li>
-                        <li><a href="/about-us" class="text-decoration-none">About Us</a></li>
+                        <li><a href="{{ route('careers') }}" class="text-decoration-none">Careers</a></li>
                         <li><a href="/contact-us" class="text-decoration-none">Contact Us</a></li>
                         <li><a href="/services" class="text-decoration-none">Our Services</a></li>
                         <li><a href="/case-studies" class="text-decoration-none">Recent Projects</a></li>
