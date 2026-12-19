@@ -2,39 +2,46 @@
 @section('content')
 <style>
     .career-hero {
-        background: linear-gradient(135deg, #1b1b1b 0%, #2c221d 100%);
+        background: linear-gradient(135deg, #161616 0%, #2a1914 100%);
         color: #ffffff;
-        padding: 72px 0 56px;
+        padding: 68px 0 54px;
+        font-family: 'Roboto', sans-serif;
     }
     .career-hero .career-badge {
         display: inline-block;
-        background: rgba(230, 81, 0, 0.18);
-        color: #ff8a50;
-        border: 1px solid rgba(255, 138, 80, 0.35);
-        padding: 6px 14px;
+        background: rgba(228, 61, 18, 0.18);
+        color: #ff8a6b;
+        border: 1px solid rgba(228, 61, 18, 0.45);
+        padding: 6px 16px;
         border-radius: 999px;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 500;
+        letter-spacing: 0.3px;
         margin-bottom: 14px;
     }
     .career-hero h1 {
-        font-size: 40px;
+        font-family: 'Lora', serif;
+        font-size: 42px;
         font-weight: 700;
         margin-bottom: 14px;
         color: #ffffff;
     }
     .career-hero p {
-        font-size: 17px;
-        color: #d6d6d6;
+        font-family: 'Roboto', sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        color: #e2e2e2;
         max-width: 680px;
         margin: 0 auto;
     }
     .career-jobs-section {
         padding: 56px 0 72px;
-        background: #f8f9fb;
+        background: #f9f9fb;
+        font-family: 'Roboto', sans-serif;
     }
     .career-section-title {
-        font-size: 30px;
+        font-family: 'Lora', serif;
+        font-size: 32px;
         font-weight: 700;
         color: #1a1a1a;
         margin-bottom: 8px;
@@ -57,10 +64,11 @@
     .job-card:hover {
         transform: translateY(-3px);
         box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-        border-color: #e65100;
+        border-color: #E43D12;
     }
     .job-card-title {
-        font-size: 20px;
+        font-family: 'Lora', serif;
+        font-size: 21px;
         font-weight: 700;
         color: #1a1a1a;
         margin-bottom: 10px;
@@ -80,8 +88,8 @@
         color: #374151;
     }
     .job-meta-tag.type {
-        background: #fff3e0;
-        color: #e65100;
+        background: #fff2ee;
+        color: #E43D12;
     }
     .job-desc {
         font-size: 14px;
@@ -94,7 +102,7 @@
         align-items: center;
         justify-content: center;
         gap: 6px;
-        background: #e65100;
+        background: #E43D12;
         color: #ffffff;
         border: none;
         border-radius: 8px;
@@ -107,7 +115,7 @@
         width: 100%;
     }
     .btn-apply-job:hover {
-        background: #cc4700;
+        background: #c7320d;
         color: #ffffff;
     }
     .career-form-wrapper {
@@ -115,8 +123,20 @@
         margin: 0 auto;
     }
     @media (max-width: 767px) {
+        .career-hero {
+            padding: 48px 0 38px;
+        }
         .career-hero h1 {
             font-size: 30px;
+        }
+        .career-jobs-section {
+            padding: 38px 0 52px;
+        }
+        .career-section-title {
+            font-size: 26px;
+        }
+        .job-card {
+            padding: 20px 18px;
         }
     }
 </style>

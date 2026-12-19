@@ -5,6 +5,7 @@
         border-radius: 16px;
         box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
         padding: 32px;
+        font-family: 'Roboto', sans-serif;
     }
     .career-form-header {
         border-bottom: 1px solid #eef0f3;
@@ -12,7 +13,8 @@
         margin-bottom: 24px;
     }
     .career-form-header h2 {
-        font-size: 24px;
+        font-family: 'Lora', serif;
+        font-size: 25px;
         font-weight: 700;
         color: #1a1a1a;
         margin-bottom: 6px;
@@ -74,8 +76,8 @@
     .career-select:focus,
     .career-textarea:focus {
         outline: none;
-        border-color: #e65100;
-        box-shadow: 0 0 0 3px rgba(230, 81, 0, 0.12);
+        border-color: #E43D12;
+        box-shadow: 0 0 0 3px rgba(228, 61, 18, 0.12);
     }
     .career-select {
         appearance: none;
@@ -121,8 +123,8 @@
         transition: border-color 0.2s ease, background 0.2s ease;
     }
     .career-file-box:hover {
-        border-color: #e65100;
-        background: #fffaf7;
+        border-color: #E43D12;
+        background: #fff7f5;
     }
     .career-file-box input[type="file"] {
         position: absolute;
@@ -137,13 +139,14 @@
         align-items: center;
         gap: 10px;
         overflow: hidden;
+        min-width: 0;
     }
     .career-file-icon {
         width: 32px;
         height: 32px;
         border-radius: 8px;
-        background: #fff1e8;
-        color: #e65100;
+        background: #fff0eb;
+        color: #E43D12;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -159,18 +162,18 @@
     .career-file-btn {
         font-size: 12px;
         font-weight: 600;
-        color: #e65100;
+        color: #E43D12;
         background: #ffffff;
-        border: 1px solid #fed7aa;
+        border: 1px solid #f8c6b8;
         padding: 5px 10px;
         border-radius: 6px;
         flex-shrink: 0;
     }
     .career-submit-btn {
-        background: #e65100;
+        background: #E43D12;
         color: #ffffff;
         border: none;
-        border-radius: 10px;
+        border-radius: 8px;
         padding: 13px 28px;
         font-size: 15px;
         font-weight: 600;
@@ -179,7 +182,7 @@
         min-width: 210px;
     }
     .career-submit-btn:hover {
-        background: #cc4700;
+        background: #c7320d;
     }
     .career-submit-btn:disabled {
         opacity: 0.7;
@@ -226,9 +229,28 @@
     @media (max-width: 767px) {
         .career-grid {
             grid-template-columns: 1fr;
+            gap: 16px;
         }
         .career-form-card {
-            padding: 22px 18px;
+            padding: 20px 16px;
+        }
+        .career-form-header h2 {
+            font-size: 22px;
+        }
+        .career-submit-btn {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+    @media (max-width: 480px) {
+        .career-phone-code {
+            width: 96px;
+            padding-left: 10px;
+            padding-right: 28px;
+            font-size: 13px;
+        }
+        .career-file-box {
+            padding: 10px 12px;
         }
     }
 </style>

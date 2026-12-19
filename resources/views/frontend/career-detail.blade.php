@@ -2,24 +2,26 @@
 @section('content')
 <style>
     .career-detail-hero {
-        background: linear-gradient(135deg, #1b1b1b 0%, #2c221d 100%);
+        background: linear-gradient(135deg, #161616 0%, #2a1914 100%);
         color: #ffffff;
         padding: 48px 0 40px;
+        font-family: 'Roboto', sans-serif;
     }
     .career-back-link {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: #ff8a50;
+        color: #ff8a6b;
         text-decoration: none;
         font-size: 14px;
-        font-weight: 600;
+        font-weight: 500;
         margin-bottom: 14px;
     }
     .career-back-link:hover {
-        color: #ffb18a;
+        color: #ffb19d;
     }
     .career-detail-hero h1 {
+        font-family: 'Lora', serif;
         font-size: 34px;
         font-weight: 700;
         color: #ffffff;
@@ -32,31 +34,33 @@
     }
     .career-detail-tag {
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 500;
         padding: 5px 12px;
         border-radius: 6px;
         background: rgba(255, 255, 255, 0.12);
         color: #f3f4f6;
     }
     .career-detail-tag.type {
-        background: rgba(230, 81, 0, 0.28);
-        color: #ffb18a;
-        border: 1px solid rgba(255, 138, 80, 0.35);
+        background: rgba(228, 61, 18, 0.28);
+        color: #ffb19d;
+        border: 1px solid rgba(228, 61, 18, 0.45);
     }
     .career-detail-body {
         padding: 48px 0 76px;
-        background: #f8f9fb;
+        background: #f9f9fb;
+        font-family: 'Roboto', sans-serif;
     }
     .job-details-card {
         background: #ffffff;
         border: 1px solid #e5e7eb;
         border-radius: 16px;
-        padding: 30px;
+        padding: 28px;
         position: sticky;
-        top: 24px;
+        top: 90px;
     }
     .job-details-card h3 {
-        font-size: 20px;
+        font-family: 'Lora', serif;
+        font-size: 21px;
         font-weight: 700;
         color: #1a1a1a;
         margin-bottom: 12px;
@@ -103,7 +107,28 @@
     @media (max-width: 991px) {
         .job-details-card {
             position: static;
-            margin-bottom: 28px;
+            margin-bottom: 8px;
+        }
+    }
+    @media (max-width: 767px) {
+        .career-detail-hero {
+            padding: 34px 0 28px;
+        }
+        .career-detail-hero h1 {
+            font-size: 26px;
+        }
+        .career-detail-body {
+            padding: 28px 0 48px;
+        }
+        .job-details-card {
+            padding: 20px 18px;
+        }
+        .job-summary-list li {
+            flex-direction: column;
+            gap: 2px;
+        }
+        .job-summary-value {
+            text-align: left;
         }
     }
 </style>
