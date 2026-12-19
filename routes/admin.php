@@ -13,6 +13,7 @@ use App\Http\Controllers\admin\MenuController;
 use App\Http\Controllers\admin\MediaController;
 use App\Http\Controllers\admin\CustomPageController;
 use App\Http\Controllers\admin\BackupController;
+use App\Http\Controllers\admin\CareerController;
 use App\Models\Contact;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +54,10 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
     Route::get('/manage-css/{filename}/edit', [CustomPageController::class, 'editCss'])->name('custom-pages.edit-css');
     Route::post('/manage-css/{filename}/edit', [CustomPageController::class, 'updateCss'])->name('custom-pages.update-css');
     Route::delete('/manage-css/{filename}', [CustomPageController::class, 'destroyCss'])->name('custom-pages.destroy-css');
+
+    Route::get('/careers/applications', [CareerController::class, 'applications'])->name('admin.careers.applications');
+    Route::delete('/careers/applications/{application}', [CareerController::class, 'destroyApplication'])->name('admin.careers.applications.destroy');
+    Route::resource('careers', CareerController::class)->names('admin.careers')->except(['show']);
 
     // Route to show the export page
     Route::get('/export-database', [DatabaseController::class, 'showExportPage'])->name('show.export.page');

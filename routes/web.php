@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\frontend\frontendController;
+use App\Http\Controllers\frontend\CareerFrontendController;
 // Route::get('/', function () {
 //     return view('frontend.index');
 // });
@@ -159,6 +160,9 @@ Route::get('/wall-stickers', [frontendController::class, 'wall_stickers'])->name
 Route::get('/wall-murals', [frontendController::class, 'wall_murals'])->name('wall_murals');
 
 Route::get('/our-clients', [frontendController::class, 'our_clients'])->name('our_clients');
+Route::get('/careers', [CareerFrontendController::class, 'index'])->name('careers');
+Route::post('/careers/apply', [CareerFrontendController::class, 'submit'])->name('careers.apply');
+Route::get('/careers/{slug}', [CareerFrontendController::class, 'show'])->name('careers.show');
 Route::get('/products', [frontendController::class, 'products'])->name('products');
 Auth::routes();
 Route::get('/services', [frontendController::class, 'services'])->name('services');

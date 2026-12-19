@@ -922,7 +922,8 @@
             !Request::is('terms-and-conditions*') &&
             !Request::is('contact-us*') &&
             !Request::is('about-us*') &&
-            !Request::is('blogs*'))
+            !Request::is('blogs*') &&
+            !Request::is('careers*'))
         <!-- Popup Modal -->
         <div class="modal fade" id="globalContactPopup" tabindex="-1" aria-labelledby="globalContactPopupLabel"
             aria-label="Request a Quote" aria-hidden="true">

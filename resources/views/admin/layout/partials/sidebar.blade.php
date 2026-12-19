@@ -71,6 +71,12 @@
                 <span>Media Manager</span>
             </a>
         </li>
+        <li class="nav-item {{ Route::is('admin.careers*') ? 'active' : '' }}">
+            <a class="nav-link " href="{{ route('admin.careers.index') }}">
+                <i class="bi bi-briefcase"></i>
+                <span>Careers</span>
+            </a>
+        </li>
 
 
 
