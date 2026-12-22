@@ -38,7 +38,10 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
     Route::post('/categories/update-order', [CategoryController::class, 'updateOrder'])->name('mcategories.updateOrder');
     Route::get('categories/{id}/edit/{type}', [CategoryController::class, 'edit'])->name('mcategories.edit');
     Route::delete('subcategories/{id}', [CategoryController::class, 'subcategorydestroy'])->name('subcategories.destroy');
-    Route::post('/blogs/bulk-upload', [BlogController::class, 'bulkUpload'])->name('blogs.bulk-upload');
+    Route::get('/blogs/bulk-upload', [BlogController::class, 'bulkUploadForm'])->name('blogs.bulk-upload');
+    Route::post('/blogs/bulk-upload', [BlogController::class, 'processBulkUpload'])->name('blogs.bulk-upload.process');
+    Route::get('/blogs/demo/{type}', [BlogController::class, 'downloadDemo'])->name('blogs.demo');
+    Route::get('/blogs/subcategories-by-category/{categoryId}', [BlogController::class, 'getSubCategoriesByCategory'])->name('blogs.subcategories-by-category');
     Route::get('/blogs/sample-file', [BlogController::class, 'downloadSampleFile'])->name('blogs.sample-file');
     route::resource('blogs', BlogController::class);
     Route::delete('blogs/{id}/gallery/{index}', [BlogController::class, 'deleteGalleryImage'])->name('blogs.deleteGalleryImage');

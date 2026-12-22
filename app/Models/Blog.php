@@ -25,6 +25,20 @@ class Blog extends Model
         'gallery_images' => 'array',
     ];
 
+    public function getImageUrlAttribute(): ?string
+    {
+        if (empty($this->image)) {
+            return null;
+        }
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+            return $this->image;
+        }
+        if (str_starts_with($this->image, '/uploads/') || str_starts_with($this->image, 'uploads/')) {
+            return asset(ltrim($this->image, '/'));
+        }
+        return asset('storage/' . ltrim($this->image, '/'));
+    }
+
     public function subCategory()
     {
         // return $this->belongsTo(BlogSubCategory::class);
