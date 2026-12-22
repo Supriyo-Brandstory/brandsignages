@@ -954,19 +954,9 @@
                                         <textarea class="form-control" name="message" rows="2" placeholder="Your Requirements..." required></textarea>
                                     </div>
 
-                                    <!-- CAPTCHA for Popup -->
-                                    <div class="mb-3">
-                                        <div class="d-flex align-items-center justify-content-between mb-2 w-100" style="gap: 8px;">
-                                            <img src="{{ captcha_src('flat') }}" id="popup-captcha-image"
-                                                alt="CAPTCHA Code" style="cursor: pointer;"
-                                                onclick="refreshPopupCaptcha()" title="Click to refresh CAPTCHA">
-                                            <button type="button" class="btn btn-outline-secondary btn-refresh-captcha"
-                                                onclick="refreshPopupCaptcha()" title="Refresh CAPTCHA">
-                                                <i class="fas fa-sync-alt"></i>
-                                            </button>
-                                        </div>
-                                        <input type="text" class="form-control mb-0" name="captcha"
-                                            placeholder="Enter CAPTCHA" required>
+                                    <!-- Honeypot -->
+                                    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                                        <input type="text" name="website_url" tabindex="-1" autocomplete="off">
                                     </div>
 
                                     <div id="popup-msg" class="alert alert-success d-none py-2 px-3 small">Thank you! Your message has
@@ -1018,7 +1008,7 @@
                     form.find('.form-control').removeClass('is-invalid');
                     $('#popup-msg, #popup-err').addClass('d-none');
 
-                    submitBtn.prop('disabled', true).text('Sending...');
+                    submitBtn.prop('disabled', true).text('Submitting...');
 
                     $.ajax({
                         url: form.attr('action'),
@@ -1030,26 +1020,41 @@
                             if (response.success) {
                                 $('#popup-msg').removeClass('d-none').text(response.message);
                                 form[0].reset();
-                                refreshPopupCaptcha();
-                                // Optional: Hide form content after success
+                                if (typeof Swal !== 'undefined') {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Thank You!',
+                                        text: response.message,
+                                        confirmButtonColor: '#E43D12'
+                                    });
+                                }
                                 setTimeout(function() {
                                     if (myModal) myModal.hide();
-                                }, 3000);
+                                }, 2000);
                             }
                         },
                         error: function(xhr) {
-                            $('#popup-err').removeClass('d-none').text(
-                                'Something went wrong. Please check your inputs.');
+                            var errMsg = 'Something went wrong. Please check your inputs.';
+                            if (xhr.status === 429) {
+                                errMsg = 'Too many requests. Please wait a minute and try again.';
+                            }
+                            $('#popup-err').removeClass('d-none').text(errMsg);
 
-                            if (xhr.status === 422) {
+                            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
                                 var errors = xhr.responseJSON.errors;
                                 $.each(errors, function(key, value) {
                                     var input = form.find('[name="' + key + '"]');
                                     input.addClass('is-invalid');
-                                    // You could append error message divs here if needed
                                 });
                             }
-                            refreshPopupCaptcha(); // Refresh captcha on error
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Submission Failed',
+                                    text: errMsg,
+                                    confirmButtonColor: '#E43D12'
+                                });
+                            }
                         },
                         complete: function() {
                             submitBtn.prop('disabled', false).text(originalBtnText);
@@ -1064,6 +1069,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script src="{{ asset('frontend/script.js') }}" defer></script>
 

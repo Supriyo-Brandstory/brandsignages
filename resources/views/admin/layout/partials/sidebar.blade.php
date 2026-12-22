@@ -53,6 +53,12 @@
                 <span>Contacts</span>
             </a>
         </li>
+        <li class="nav-item {{ Route::is('admin.enquiries.export-csv') ? 'active' : '' }}">
+            <a class="nav-link " href="{{ route('admin.enquiries.export-csv') }}">
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+                <span>All Leads CSV</span>
+            </a>
+        </li>
         <li class="nav-item {{ Route::is('custom-inquiries*') ? 'active' : '' }}">
             <a class="nav-link " href="{{ route('custom-inquiries.index') }}">
                 <i class="bi bi-grid"></i>

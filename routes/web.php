@@ -123,9 +123,9 @@ Route::get('/about-us', [frontendController::class, 'about_us'])->name('about_us
 Route::get('/contact-us', [frontendController::class, 'contact_us'])->name('contact_us');
 Route::get('/faq', [frontendController::class, 'faq'])->name('faq');
 Route::get('/reviews', [frontendController::class, 'testimonials'])->name('testimonials');
-Route::post('/contact-us', [frontendController::class, 'store'])->name('contact.store');
+Route::post('/contact-us', [frontendController::class, 'store'])->name('contact.store')->middleware('throttle:10,1');
 Route::get('sitemap.xml', [frontendController::class, 'sitemap'])->name('sitemap');
-Route::post('/custom-inquiry', [frontendController::class, 'coustomInquiryStore'])->name('custom-inquiry.store');
+Route::post('/custom-inquiry', [frontendController::class, 'coustomInquiryStore'])->name('custom-inquiry.store')->middleware('throttle:10,1');
 Route::get('/captcha/refresh', function () {
     return response()->json(['captcha' => captcha_img()]);
 })->name('captcha.refresh');
@@ -161,7 +161,7 @@ Route::get('/wall-murals', [frontendController::class, 'wall_murals'])->name('wa
 
 Route::get('/our-clients', [frontendController::class, 'our_clients'])->name('our_clients');
 Route::get('/careers', [CareerFrontendController::class, 'index'])->name('careers');
-Route::post('/careers/apply', [CareerFrontendController::class, 'submit'])->name('careers.apply');
+Route::post('/careers/apply', [CareerFrontendController::class, 'submit'])->name('careers.apply')->middleware('throttle:10,1');
 Route::get('/careers/{slug}', [CareerFrontendController::class, 'show'])->name('careers.show');
 Route::get('/products', [frontendController::class, 'products'])->name('products');
 Auth::routes();

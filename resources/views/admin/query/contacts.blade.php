@@ -6,7 +6,12 @@
             <div class="col-lg-12">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">All Contacts</h5>
+                        <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
+                            <h5 class="card-title mb-0">All Contacts</h5>
+                            <a href="{{ route('admin.enquiries.export-csv') }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-file-earmark-spreadsheet"></i> Combined Leads CSV
+                            </a>
+                        </div>
                         
                         @if (Session::has('msg'))
                             <p id="flash-message" class="alert alert-info">{{ Session::get('msg') }}</p>
@@ -20,6 +25,7 @@
                                     <th scope="col">Email</th>
                                     <th scope="col">Phone</th>
                                     <th scope="col">Message</th>
+                                    <th scope="col">Monday CRM</th>
                                     <th scope="col">Received At</th>
                                     <th scope="col">Action</th>
                                 </tr>
@@ -35,6 +41,18 @@
                                         <td>{{ $contact->email }}</td>
                                         <td>{{ $contact->phone_number }}</td>
                                         <td>{{ Str::limit($contact->message, 50) }}</td>
+                                        <td>
+                                            @if ($contact->monday_sync_status === 'synced')
+                                                <span class="badge bg-success">Synced</span>
+                                                @if ($contact->monday_item_id)
+                                                    <div class="text-muted small">#{{ $contact->monday_item_id }}</div>
+                                                @endif
+                                            @elseif ($contact->monday_sync_status === 'failed')
+                                                <span class="badge bg-danger">Failed</span>
+                                            @else
+                                                <span class="badge bg-secondary">Pending</span>
+                                            @endif
+                                        </td>
                                         <td>{{ \Carbon\Carbon::parse($contact->created_at)->isoFormat('Do MMMM YYYY, h:mm A') }}</td>
                                         <td>
                                             <a href="#" class="text-info view-contact" 

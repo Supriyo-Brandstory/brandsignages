@@ -105,47 +105,63 @@
                     @endif
 
                     @csrf
+                    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                        <input type="text" name="website_url" tabindex="-1" autocomplete="off">
+                    </div>
                     <input type="text" class="form-control mb-3" name="first_name" value="{{ old('first_name') }}" placeholder="Full Name*" required>
                     <input type="email" class="form-control mb-3" name="email" value="{{ old('email') }}" placeholder="Email*" required>
                     <input type="tel" class="form-control mb-3" name="phone_number" value="{{ old('phone_number') }}" placeholder="Phone Number*"
                         required>
                     <textarea class="form-control mb-3" name="message" rows="3" placeholder="Your message..." required>{{ old('message') }}</textarea>
 
-                    <!-- CAPTCHA Image -->
-                    <div class="form-group mt-3">
-                        <label for="captcha">Enter the CAPTCHA code:</label>
-                        <div class="d-flex align-items-center mb-2 gap-3">
-                            <img src="{{ captcha_src('flat') }}" id="captcha-image" class="img-thumbnail mr-2"
-                                style="cursor: pointer; width: 40%;" onclick="refreshCaptcha()">
-                            <button type="button " class="btn btn-outline-secondary" onclick="refreshCaptcha()">
-                                <i class="fas fa-sync-alt"></i> Refresh
-                            </button>
-                        </div>
-                        @if ($errors->has('captcha'))
-                            <small class="text-danger d-block my-2">{{ $errors->first('captcha') }}</small>
-                        @endif
-                        <input type="text" class="form-control" name="captcha" placeholder="Enter CAPTCHA" required>
-
-                    </div>
-
-                    <button type="submit" class="contact-btn w-100">Send Message</button>
+                    <button type="submit" class="contact-btn w-100" id="contactSubmitBtn">Send Message</button>
                 </form>
 
                 <script>
-                    function refreshCaptcha() {
-                        // Add timestamp to prevent caching
-                        var timestamp = Date.now();
-                        document.getElementById('captcha-image').src = '{{ captcha_src() }}?' + timestamp;
+                    document.addEventListener('DOMContentLoaded', function () {
+                        var form = document.querySelector('form[action="{{ route('contact.store') }}"]');
+                        var btn = document.getElementById('contactSubmitBtn');
+                        if (!form || !btn) return;
 
-                        // Alternative using fetch API if you prefer
-                        /*
-                        fetch('{{ route('captcha.refresh') }}')
-                            .then(response => response.json())
-                            .then(data => {
-                                document.getElementById('captcha-image').src = data.captcha;
+                        form.addEventListener('submit', function (e) {
+                            e.preventDefault();
+                            var origText = btn.textContent;
+                            btn.disabled = true;
+                            btn.textContent = 'Submitting...';
+
+                            fetch(form.action, {
+                                method: 'POST',
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Accept': 'application/json'
+                                },
+                                body: new FormData(form)
+                            })
+                            .then(async function (res) {
+                                var data = await res.json();
+                                if (!res.ok) {
+                                    var msg = data.errors ? Object.values(data.errors).flat().join('\n') : (data.message || 'Please check your inputs.');
+                                    if (typeof Swal !== 'undefined') {
+                                        Swal.fire({ icon: 'error', title: 'Error', text: msg, confirmButtonColor: '#E43D12' });
+                                    }
+                                    return;
+                                }
+                                form.reset();
+                                if (typeof Swal !== 'undefined') {
+                                    Swal.fire({ icon: 'success', title: 'Thank You!', text: data.message || 'Your message has been sent successfully!', confirmButtonColor: '#E43D12' });
+                                }
+                            })
+                            .catch(function () {
+                                if (typeof Swal !== 'undefined') {
+                                    Swal.fire({ icon: 'error', title: 'Error', text: 'Something went wrong. Please try again.', confirmButtonColor: '#E43D12' });
+                                }
+                            })
+                            .finally(function () {
+                                btn.disabled = false;
+                                btn.textContent = origText;
                             });
-                        */
-                    }
+                        });
+                    });
                 </script>
 
 

@@ -784,6 +784,13 @@ class frontendController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('website_url')) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Your message has been sent successfully!',
+            ]);
+        }
+
         $validator = Validator::make($request->all(), [
             'first_name'   => 'required|string|max:255',
             'last_name'    => 'nullable|string|max:255',
@@ -791,11 +798,11 @@ class frontendController extends Controller
             'phone_number' => 'required|string|max:20',
             'message'      => 'nullable|string|max:5000',
             'location'     => 'nullable|string|max:255',
-            'captcha'      => 'required|captcha',
+            'captcha'      => 'nullable',
         ]);
 
         if ($validator->fails()) {
-            if ($request->ajax()) {
+            if ($request->ajax() || $request->wantsJson()) {
                 return response()->json(['errors' => $validator->errors()], 422);
             }
             return redirect()->back()
@@ -803,14 +810,26 @@ class frontendController extends Controller
                 ->withInput();
         }
 
-        Contact::create($request->except('captcha', '_token'));
+        $contact = Contact::create($request->except('captcha', '_token', 'website_url'));
 
         $first_name = isset($request->first_name) ? trim($request->first_name) : '';
         $last_name  = isset($request->last_name) ? trim($request->last_name) : '';
         $email      = isset($request->email) ? trim($request->email) : '';
-        $phone      = isset($request->phone_number) ? trim($request->phone_number) : '';
+        $rawPhone   = isset($request->phone_number) ? trim($request->phone_number) : '';
         $message    = isset($request->message) ? trim($request->message) : '';
         $location   = isset($request->location) ? trim($request->location) : '';
+
+        $phoneDigits = preg_replace('/\D+/', '', $rawPhone);
+        if (strlen($phoneDigits) === 10 && preg_match('/^[6-9]/', $phoneDigits)) {
+            $mondayPhone = [
+                'phone' => '+91' . $phoneDigits,
+                'countryShortName' => 'IN',
+            ];
+        } else {
+            $cleanPhone = preg_replace('/[\s\-()]+/', '', $rawPhone);
+            $mondayPhone = str_starts_with($cleanPhone, '+') ? $cleanPhone : $phoneDigits;
+        }
+        $phone = $rawPhone;
 
         $itemName = trim($first_name . ' ' . $last_name);
         if (empty($itemName)) {
@@ -827,7 +846,7 @@ class frontendController extends Controller
         $columnValues = [
             "text_mm0rryke"      => $first_name,
             "text_mm0rwxvf"      => $last_name,
-            "phone_mm0ry4vs"     => $phone,
+            "phone_mm0ry4vs"     => $mondayPhone,
             "long_text_mm0r8jx2" => $fullMessage,
         ];
 
@@ -865,11 +884,14 @@ class frontendController extends Controller
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
+            'API-Version: 2024-10',
             'Authorization: ' . $apiToken
         ]);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
 
         $response = curl_exec($ch);
+        $mondayItemId = null;
+        $mondaySyncStatus = 'failed';
 
         if (curl_errno($ch)) {
             Log::error('Curl Error: ' . curl_error($ch));
@@ -877,13 +899,63 @@ class frontendController extends Controller
             $result = json_decode($response, true);
             if (isset($result['errors'])) {
                 Log::error('Monday Error: ' . print_r($result['errors'], true));
+            } elseif (!empty($result['data']['create_item']['id'])) {
+                $mondayItemId = (string) $result['data']['create_item']['id'];
+                $mondaySyncStatus = 'synced';
             }
         }
 
         curl_close($ch);
 
+        $contact->update([
+            'monday_item_id' => $mondayItemId,
+            'monday_sync_status' => $mondaySyncStatus,
+        ]);
 
-        if ($request->ajax()) {
+        try {
+            \App\Services\LeadCsvService::append([
+                'lead_type' => 'Contact',
+                'name' => $itemName,
+                'email' => $email,
+                'phone' => $phone,
+                'position' => 'Contact Inquiry',
+                'experience' => '',
+                'nationality' => $location,
+                'message' => $message,
+                'page_url' => $request->headers->get('referer', url('/contact-us')),
+                'monday_status' => $mondaySyncStatus === 'synced' ? 'Synced' : 'Not Synced',
+                'monday_item_id' => $mondayItemId ?: '',
+                'submitted_at' => $contact->created_at?->format('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Contact CSV append error: ' . $e->getMessage());
+        }
+
+        try {
+            $notifyTo = config('mail.from.address');
+            if (!empty($notifyTo)) {
+                $mailBody = "New Contact Lead\n"
+                    . "Name: {$itemName}\n"
+                    . "Phone: {$phone}\n"
+                    . "Email: " . ($email ?: 'N/A') . "\n"
+                    . "Location: " . ($location ?: 'N/A') . "\n"
+                    . "Message: " . ($message ?: 'N/A') . "\n"
+                    . "Monday Item ID: " . ($mondayItemId ?: 'N/A');
+
+                \Illuminate\Support\Facades\Mail::raw($mailBody, function ($mail) use ($notifyTo, $itemName, $email) {
+                    $mail->to($notifyTo)
+                        ->cc(['leads@brandstory.in', 'bala@brandstory.in'])
+                        ->subject("New Website Lead: {$itemName}");
+                    if (!empty($email)) {
+                        $mail->replyTo($email, $itemName);
+                    }
+                });
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Contact email notification error: ' . $e->getMessage());
+        }
+
+        if ($request->ajax() || $request->wantsJson()) {
             return response()->json(['success' => true, 'message' => 'Your message has been sent successfully!']);
         }
 
@@ -1050,6 +1122,27 @@ class frontendController extends Controller
         }
 
         CustomInquiry::create($validatedData);
+
+        try {
+            $notifyTo = config('mail.from.address');
+            if (!empty($notifyTo)) {
+                $mailBody = "New Custom Inquiry\n"
+                    . "Type: {$validatedData['type']}\n"
+                    . "Title: {$validatedData['title']}\n"
+                    . "Size (H x W): {$validatedData['height']} x {$validatedData['width']}\n"
+                    . "Name: {$validatedData['name']}\n"
+                    . "Email: {$validatedData['email']}\n"
+                    . "Phone: {$validatedData['phone']}";
+
+                \Illuminate\Support\Facades\Mail::raw($mailBody, function ($mail) use ($notifyTo, $validatedData) {
+                    $mail->to($notifyTo)
+                        ->cc(['leads@brandstory.in', 'bala@brandstory.in'])
+                        ->subject("New Custom Inquiry: {$validatedData['name']}");
+                });
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Custom inquiry email notification error: ' . $e->getMessage());
+        }
 
         return response()->json(['message' => 'Inquiry saved successfully!']);
     }

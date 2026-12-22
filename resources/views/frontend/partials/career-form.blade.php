@@ -598,12 +598,20 @@ document.addEventListener('DOMContentLoaded', function () {
                         firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
                 } else {
-                    showAlert('error', data.message || 'Please check the form and try again.');
+                    const errMsg = data.message || 'Please check the form and try again.';
+                    showAlert('error', errMsg);
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ icon: 'error', title: 'Error', text: errMsg, confirmButtonColor: '#E43D12' });
+                    }
                 }
                 return;
             }
 
-            showAlert('success', '<strong>Success!</strong> ' + (data.message || 'Your application has been submitted.'));
+            const successMsg = data.message || 'Your application has been submitted.';
+            showAlert('success', '<strong>Success!</strong> ' + successMsg);
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({ icon: 'success', title: 'Application Submitted!', text: successMsg, confirmButtonColor: '#E43D12' });
+            }
             form.reset();
             document.getElementById('resumeFileName').textContent = 'Choose resume file...';
             document.getElementById('additionalFileName').textContent = 'Optional portfolio or certificates...';

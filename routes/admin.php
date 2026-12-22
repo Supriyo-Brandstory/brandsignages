@@ -46,6 +46,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
     route::resource('blogs', BlogController::class);
     Route::delete('blogs/{id}/gallery/{index}', [BlogController::class, 'deleteGalleryImage'])->name('blogs.deleteGalleryImage');
     route::resource('contacts', contactController::class);
+    Route::get('/enquiries-export-csv', [contactController::class, 'exportCsv'])->name('admin.enquiries.export-csv');
     route::resource('custom-inquiries', coustomQuery::class);
 
     Route::post('/custom-pages/bulk-upload', [CustomPageController::class, 'bulkUpload'])->name('custom-pages.bulk-upload');

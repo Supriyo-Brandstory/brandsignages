@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin\query;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
+use App\Services\LeadCsvService;
 use Illuminate\Http\Request;
 
 class contactController extends Controller
@@ -74,5 +75,25 @@ class contactController extends Controller
         $contact = Contact::findOrFail($id);
         $contact->delete();
         return redirect()->back()->with('msg', 'Contact deleted successfully!');
+    }
+
+    /**
+     * Display combined Contact & Career leads CSV in browser, or download when ?download=1.
+     */
+    public function exportCsv(Request $request)
+    {
+        $path = LeadCsvService::ensureFileExists();
+
+        if ($request->boolean('download')) {
+            return response()->download($path, 'all_leads_' . now()->format('Y-m-d_His') . '.csv', [
+                'Content-Type' => 'text/csv',
+            ]);
+        }
+
+        $csvData = LeadCsvService::readAll();
+        $headers = $csvData['headers'];
+        $rows = $csvData['rows'];
+
+        return view('admin.query.leads-csv', compact('headers', 'rows'));
     }
 }

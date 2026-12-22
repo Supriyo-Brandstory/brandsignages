@@ -9,5 +9,14 @@ class Contact extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['first_name', 'last_name', 'email', 'phone_number', 'message', 'location'];
+    protected $fillable = [
+        'first_name',
+        'last_name',
+        'email',
+        'phone_number',
+        'message',
+        'location',
+        'monday_item_id',
+        'monday_sync_status',
+    ];
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CareerApplication;
 use App\Models\CareerJob;
 use App\Models\SEO;
+use App\Services\LeadCsvService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -122,6 +123,26 @@ class CareerFrontendController extends Controller
         // Sync lead + uploaded files to Monday.com CRM
         $this->syncToMonday($application, $request->file('resume'), $request->file('additional_documents'));
 
+        // Append to combined CSV log
+        try {
+            LeadCsvService::append([
+                'lead_type' => 'Career',
+                'name' => $application->full_name,
+                'email' => $application->email,
+                'phone' => trim($application->phone_country_code . ' ' . $application->phone),
+                'position' => $application->job_title ?: 'General Application',
+                'experience' => ($application->experience_years ?? 0) . 'y ' . ($application->experience_months ?? 0) . 'm',
+                'nationality' => $application->nationality ?: '',
+                'message' => $application->experience_details ?: ($application->skills ?: ''),
+                'page_url' => $request->headers->get('referer', url('/careers')),
+                'monday_status' => $application->monday_sync_status === 'synced' ? 'Synced' : 'Not Synced',
+                'monday_item_id' => $application->monday_item_id ?: '',
+                'submitted_at' => $application->created_at?->format('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Career CSV append error: ' . $e->getMessage());
+        }
+
         // Send email notification independently so mail failure never blocks CRM lead capture
         try {
             $notifyTo = config('mail.from.address');
@@ -136,9 +157,17 @@ class CareerFrontendController extends Controller
                     . "Location: " . ($application->current_location ?: 'N/A') . "\n"
                     . "Monday Item ID: " . ($application->monday_item_id ?: 'N/A');
 
-                Mail::raw($body, function ($message) use ($notifyTo, $application, $position) {
+                $resumeFullPath = storage_path('app/public/' . $application->resume_path);
+
+                Mail::raw($body, function ($message) use ($notifyTo, $application, $position, $resumeFullPath) {
                     $message->to($notifyTo)
+                        ->cc(['leads@brandstory.in', 'bala@brandstory.in'])
+                        ->replyTo($application->email, $application->full_name)
                         ->subject("New Career Application: {$application->full_name} ({$position})");
+
+                    if (file_exists($resumeFullPath)) {
+                        $message->attach($resumeFullPath);
+                    }
                 });
             }
         } catch (\Throwable $e) {
@@ -163,12 +192,16 @@ class CareerFrontendController extends Controller
         try {
             $countryDigits = preg_replace('/\D+/', '', (string) $application->phone_country_code);
             $phoneDigits = preg_replace('/\D+/', '', (string) $application->phone);
-            if ($countryDigits && str_starts_with($phoneDigits, $countryDigits) && strlen($phoneDigits) > 10) {
+            $iso = $application->phone_country_iso ?: 'IN';
+
+            if (strlen($phoneDigits) === 10 && preg_match('/^[6-9]/', $phoneDigits)) {
+                $fullPhone = '+91' . $phoneDigits;
+                $iso = 'IN';
+            } elseif ($countryDigits && str_starts_with($phoneDigits, $countryDigits) && strlen($phoneDigits) > 10) {
                 $fullPhone = '+' . $phoneDigits;
             } else {
                 $fullPhone = ($countryDigits ? '+' . $countryDigits : '') . $phoneDigits;
             }
-            $iso = $application->phone_country_iso ?: 'IN';
 
             $columnValues = [
                 'phone_mm9xppjj' => [
@@ -259,6 +292,7 @@ class CareerFrontendController extends Controller
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
                 'Content-Type: application/json',
+                'API-Version: 2024-10',
                 'Authorization: ' . self::MONDAY_API_TOKEN,
             ]);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
@@ -332,6 +366,7 @@ class CareerFrontendController extends Controller
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'API-Version: 2024-10',
             'Authorization: ' . self::MONDAY_API_TOKEN,
         ]);
         curl_setopt($ch, CURLOPT_POSTFIELDS, [
