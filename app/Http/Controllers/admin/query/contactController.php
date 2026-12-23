@@ -82,6 +82,25 @@ class contactController extends Controller
      */
     public function exportCsv(Request $request)
     {
+        $download = $request->query('download');
+
+        if ($download === 'xlsx') {
+            $xlsxPath = LeadCsvService::generateTabbedXlsx();
+            return response()->download($xlsxPath, 'brandsignages_leads_' . now()->format('Y-m-d_His') . '.xlsx', [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])->deleteFileAfterSend(true);
+        }
+
+        if ($download === 'csv') {
+            $type = in_array($request->query('type'), ['contact', 'career', 'all'], true)
+                ? $request->query('type')
+                : 'all';
+            $csvPath = LeadCsvService::generateFilteredCsv($type);
+            return response()->download($csvPath, "brandsignages_{$type}_leads_" . now()->format('Y-m-d_His') . '.csv', [
+                'Content-Type' => 'text/csv',
+            ])->deleteFileAfterSend(true);
+        }
+
         $path = LeadCsvService::ensureFileExists();
 
         if ($request->boolean('download')) {
@@ -90,10 +109,13 @@ class contactController extends Controller
             ]);
         }
 
-        $csvData = LeadCsvService::readAll();
-        $headers = $csvData['headers'];
-        $rows = $csvData['rows'];
+        $grouped = LeadCsvService::readGrouped();
 
-        return view('admin.query.leads-csv', compact('headers', 'rows'));
+        return view('admin.query.leads-csv', [
+            'headers' => $grouped['headers'],
+            'contactRows' => $grouped['contact'],
+            'careerRows' => $grouped['career'],
+            'allRows' => $grouped['all'],
+        ]);
     }
 }

@@ -17,7 +17,7 @@ class CareerFrontendController extends Controller
 {
     private const MONDAY_BOARD_ID = '5033026510';
     private const MONDAY_GROUP_ID = 'topics';
-    private const MONDAY_API_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjczMjczNzIxNCwiYWFpIjoxMSwidWlkIjo3ODE2NDU5OCwiaWFkIjoiMjAyNi0xMi0xNFQwNjoyMjozMS4wMDBaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6MzAzMTc0NjksInJnbiI6ImFwc2UyIn0.uUhy7L_4-wfFLChK_1NVbqzCwsEcXqMlYpj0TaMDcCI';
+    private const MONDAY_API_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjczNTYxODA4MSwiYWFpIjoxMSwidWlkIjo3ODE2NDU5OCwiaWFkIjoiMjAyNi0xMi0yM1QwNDo0NzoyNy40MzJaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6MzAzMTc0NjksInJnbiI6ImFwc2UyIn0.aJqfDwQJG82XO9gAqkcdjZvtPF2mcOKpjznV1RzXH88';
 
     public function index()
     {
@@ -161,7 +161,7 @@ class CareerFrontendController extends Controller
 
                 Mail::raw($body, function ($message) use ($notifyTo, $application, $position, $resumeFullPath) {
                     $message->to($notifyTo)
-                        ->cc(['leads@brandstory.in', 'bala@brandstory.in'])
+                        ->cc(['leads@brandstory.in', 'bala@brandstory.in', 'supriyo@brandstory.in'])
                         ->replyTo($application->email, $application->full_name)
                         ->subject("New Career Application: {$application->full_name} ({$position})");
 

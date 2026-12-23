@@ -6,11 +6,16 @@
             <div class="col-lg-12">
                 <div class="card">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 mt-2 gap-2">
                             <h5 class="card-title mb-0">All Contacts</h5>
-                            <a href="{{ route('admin.enquiries.export-csv') }}" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-file-earmark-spreadsheet"></i> Combined Leads CSV
-                            </a>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('admin.enquiries.export-csv') }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-earmark-spreadsheet"></i> View Leads Sheet
+                                </a>
+                                <a href="{{ route('admin.enquiries.export-csv', ['download' => 'xlsx']) }}" class="btn btn-sm btn-success">
+                                    <i class="bi bi-file-earmark-excel"></i> Download Excel (.xlsx)
+                                </a>
+                            </div>
                         </div>
                         
                         @if (Session::has('msg'))
