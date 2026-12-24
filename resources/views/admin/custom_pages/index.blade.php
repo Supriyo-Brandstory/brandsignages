@@ -27,6 +27,17 @@
                                 <i class="ri-css3-line"></i> Manage CSS
                             </a>
                         </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <form action="{{ route('custom-pages.index') }}" method="GET" class="d-flex">
+                                    <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Search custom pages by title or slug..." value="{{ request('search') }}">
+                                    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+                                    @if(request('search'))
+                                        <a href="{{ route('custom-pages.index') }}" class="btn btn-sm btn-secondary ms-2">Clear</a>
+                                    @endif
+                                </form>
+                            </div>
+                        </div>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -62,7 +73,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        {{ $pages->links() }}
+                        {{ $pages->appends(['search' => request('search')])->links() }}
                     </div>
                 </div>
             </div>

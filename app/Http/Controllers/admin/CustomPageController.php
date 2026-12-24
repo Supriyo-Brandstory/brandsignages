@@ -16,9 +16,17 @@ class CustomPageController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $pages = CustomPage::orderBy('id', 'desc')->paginate(10);
+        $query = CustomPage::query();
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%")
+                    ->orWhere('slug', 'LIKE', "%{$search}%");
+            });
+        }
+        $pages = $query->orderBy('id', 'desc')->paginate(10);
         $cssFiles = $this->getCssFiles();
         return view('admin.custom_pages.index', compact('pages', 'cssFiles'));
     }

@@ -25,7 +25,7 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <form action="{{ route('blogs.index') }}" method="GET" class="d-flex">
-                                    <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Search blogs..." value="{{ request('search') }}">
+                                    <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Search blogs by title or slug..." value="{{ request('search') }}">
                                     <button type="submit" class="btn btn-sm btn-primary">Search</button>
                                     @if(request('search'))
                                         <a href="{{ route('blogs.index') }}" class="btn btn-sm btn-secondary ms-2">Clear</a>

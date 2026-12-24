@@ -23,11 +23,14 @@ class BlogController extends Controller
     public function index(Request $request)
     {
         $query = Blog::query();
-        if ($request->has('search')) {
-            $search = $request->input('search');
-            $query->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('topic', 'LIKE', "%{$search}%")
-                  ->orWhere('content', 'LIKE', "%{$search}%");
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%")
+                    ->orWhere('slug', 'LIKE', "%{$search}%")
+                    ->orWhere('topic', 'LIKE', "%{$search}%")
+                    ->orWhere('content', 'LIKE', "%{$search}%");
+            });
         }
         $blogs = $query->orderBy('id', 'desc')->paginate(10);
         $subcategories = BlogSubCategory::all();

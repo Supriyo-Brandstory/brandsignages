@@ -14,10 +14,12 @@ class SEOController extends Controller
     public function index(Request $request)
     {
         $query = SEO::query();
-        if ($request->has('search')) {
-            $search = $request->input('search');
-            $query->where('page_url', 'LIKE', "%{$search}%")
-                  ->orWhere('script', 'LIKE', "%{$search}%");
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('page_url', 'LIKE', "%{$search}%")
+                    ->orWhere('script', 'LIKE', "%{$search}%");
+            });
         }
         $seos = $query->orderBy('id', 'desc')->paginate(10);
         return view('admin.seo.index', compact('seos'));
