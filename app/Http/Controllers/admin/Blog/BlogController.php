@@ -206,6 +206,48 @@ class BlogController extends Controller
         return redirect()->route('blogs.index');
     }
 
+    /**
+     * Bulk delete selected blogs and clean up their images and sitemap entries.
+     */
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:blogs,id',
+        ]);
+
+        $blogs = Blog::whereIn('id', $request->input('ids'))->get();
+        $deletedCount = 0;
+
+        foreach ($blogs as $blog) {
+            $deletedSlug = $blog->slug;
+
+            if ($blog->image) {
+                Storage::disk('public')->delete($blog->image);
+            }
+            if ($blog->gallery_images) {
+                foreach ($blog->gallery_images as $image) {
+                    Storage::disk('public')->delete($image);
+                }
+            }
+
+            $blog->delete();
+            $deletedCount++;
+
+            try {
+                if (!empty($deletedSlug)) {
+                    $domain = SitemapService::getDomain();
+                    SitemapService::removeUrl($domain . '/blogs/' . ltrim($deletedSlug, '/'));
+                }
+            } catch (\Throwable $e) {
+                Log::error('Sitemap blog bulk delete sync error: ' . $e->getMessage());
+            }
+        }
+
+        Session::flash('msg', "{$deletedCount} selected blog(s) deleted successfully!");
+        return redirect()->route('blogs.index');
+    }
+
     public function deleteGalleryImage($id, $index)
     {
         $blog = Blog::findOrFail($id);

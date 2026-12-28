@@ -33,15 +33,26 @@
                                 </form>
                             </div>
                             <div class="col-md-6 text-end">
+                                <button type="button" id="bulkDeleteBlogsBtn" class="btn btn-sm btn-danger me-1 d-none">
+                                    <i class="ri-delete-bin-2-line"></i> Delete Selected (<span id="selectedBlogsCount">0</span>)
+                                </button>
                                 <a class="btn btn-sm btn-outline-primary me-1" href="{{ route('blogs.bulk-upload') }}">
                                     <i class="ri-upload-cloud-2-line"></i> Bulk Upload
                                 </a>
                                 <a class="btn btn-sm btn-outline-success" href="{{ route('blogs.create') }}">Add Blog</a>
                             </div>
                         </div>
+                        <form id="bulkDeleteBlogsForm" action="{{ route('blogs.bulk-delete') }}" method="POST" class="d-none">
+                            @csrf
+                            @method('DELETE')
+                            <div id="bulkDeleteBlogsInputs"></div>
+                        </form>
                         <table class="table">
                             <thead>
                                 <tr>
+                                    <th scope="col" style="width: 38px;">
+                                        <input type="checkbox" class="form-check-input" id="selectAllBlogs" title="Select All">
+                                    </th>
                                     <th scope="col">#</th>
                                     <th scope="col">Title</th>
                                     <th scope="col">Image</th>
@@ -56,6 +67,9 @@
                                 @endphp
                                 @foreach ($blogs as $blog)
                                     <tr>
+                                        <td>
+                                            <input type="checkbox" class="form-check-input blog-row-checkbox" value="{{ $blog->id }}">
+                                        </td>
                                         <th scope="row">{{ $startIndex++ }}</th>
                                         <td>{{ $blog->title }}</td>
                                         <td>
@@ -91,5 +105,53 @@
             </div>
         </div>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectAll = document.getElementById('selectAllBlogs');
+            const checkboxes = Array.from(document.querySelectorAll('.blog-row-checkbox'));
+            const deleteBtn = document.getElementById('bulkDeleteBlogsBtn');
+            const countSpan = document.getElementById('selectedBlogsCount');
+            const bulkForm = document.getElementById('bulkDeleteBlogsForm');
+            const inputsContainer = document.getElementById('bulkDeleteBlogsInputs');
+
+            function updateBulkState() {
+                const checked = checkboxes.filter(cb => cb.checked);
+                countSpan.textContent = checked.length;
+                deleteBtn.classList.toggle('d-none', checked.length === 0);
+                if (selectAll) {
+                    selectAll.checked = checkboxes.length > 0 && checked.length === checkboxes.length;
+                    selectAll.indeterminate = checked.length > 0 && checked.length < checkboxes.length;
+                }
+            }
+
+            if (selectAll) {
+                selectAll.addEventListener('change', function () {
+                    checkboxes.forEach(cb => cb.checked = this.checked);
+                    updateBulkState();
+                });
+            }
+
+            checkboxes.forEach(cb => cb.addEventListener('change', updateBulkState));
+
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', function () {
+                    const checked = checkboxes.filter(cb => cb.checked);
+                    if (checked.length === 0) return;
+                    if (!confirm('Are you sure you want to delete ' + checked.length + ' selected blog(s)?')) return;
+
+                    inputsContainer.innerHTML = '';
+                    checked.forEach(cb => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'ids[]';
+                        input.value = cb.value;
+                        inputsContainer.appendChild(input);
+                    });
+                    bulkForm.submit();
+                });
+            }
+        });
+    </script>
 
 @endsection

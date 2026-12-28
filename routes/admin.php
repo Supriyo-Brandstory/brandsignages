@@ -43,6 +43,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
     Route::get('/blogs/demo/{type}', [BlogController::class, 'downloadDemo'])->name('blogs.demo');
     Route::get('/blogs/subcategories-by-category/{categoryId}', [BlogController::class, 'getSubCategoriesByCategory'])->name('blogs.subcategories-by-category');
     Route::get('/blogs/sample-file', [BlogController::class, 'downloadSampleFile'])->name('blogs.sample-file');
+    Route::delete('/blogs/bulk-delete', [BlogController::class, 'bulkDelete'])->name('blogs.bulk-delete');
     route::resource('blogs', BlogController::class);
     Route::delete('blogs/{id}/gallery/{index}', [BlogController::class, 'deleteGalleryImage'])->name('blogs.deleteGalleryImage');
     route::resource('contacts', contactController::class);
@@ -51,6 +52,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
 
     Route::post('/custom-pages/bulk-upload', [CustomPageController::class, 'bulkUpload'])->name('custom-pages.bulk-upload');
     Route::get('/custom-pages/sample-file', [CustomPageController::class, 'downloadSampleFile'])->name('custom-pages.sample-file');
+    Route::delete('/custom-pages/bulk-delete', [CustomPageController::class, 'bulkDelete'])->name('custom-pages.bulk-delete');
     Route::resource('custom-pages', CustomPageController::class);
     Route::post('/custom-pages/visual-editor', [CustomPageController::class, 'visualEditorPreview'])->name('custom-pages.visual-editor');
     Route::get('/manage-css', [CustomPageController::class, 'manageCss'])->name('custom-pages.manage-css');

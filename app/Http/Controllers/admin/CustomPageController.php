@@ -156,6 +156,38 @@ class CustomPageController extends Controller
         return redirect()->route('custom-pages.index');
     }
 
+    /**
+     * Bulk delete selected custom pages and remove their sitemap entries.
+     */
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:custom_pages,id',
+        ]);
+
+        $pages = CustomPage::whereIn('id', $request->input('ids'))->get();
+        $deletedCount = 0;
+
+        foreach ($pages as $page) {
+            $deletedSlug = $page->slug;
+            $page->delete();
+            $deletedCount++;
+
+            try {
+                if (!empty($deletedSlug)) {
+                    $domain = \App\Services\SitemapService::getDomain();
+                    \App\Services\SitemapService::removeUrl($domain . '/' . ltrim($deletedSlug, '/'));
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Sitemap page bulk delete sync error: ' . $e->getMessage());
+            }
+        }
+
+        Session::flash('msg', "{$deletedCount} selected custom page(s) deleted successfully!");
+        return redirect()->route('custom-pages.index');
+    }
+
     // CSS Management Methods
     public function manageCss()
     {

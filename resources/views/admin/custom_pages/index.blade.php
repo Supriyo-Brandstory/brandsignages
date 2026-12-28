@@ -27,7 +27,7 @@
                                 <i class="ri-css3-line"></i> Manage CSS
                             </a>
                         </div>
-                        <div class="row mb-3">
+                        <div class="row mb-3 align-items-center">
                             <div class="col-md-6">
                                 <form action="{{ route('custom-pages.index') }}" method="GET" class="d-flex">
                                     <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Search custom pages by title or slug..." value="{{ request('search') }}">
@@ -37,10 +37,23 @@
                                     @endif
                                 </form>
                             </div>
+                            <div class="col-md-6 text-end">
+                                <button type="button" id="bulkDeletePagesBtn" class="btn btn-sm btn-danger d-none">
+                                    <i class="ri-delete-bin-2-line"></i> Delete Selected (<span id="selectedPagesCount">0</span>)
+                                </button>
+                            </div>
                         </div>
+                        <form id="bulkDeletePagesForm" action="{{ route('custom-pages.bulk-delete') }}" method="POST" class="d-none">
+                            @csrf
+                            @method('DELETE')
+                            <div id="bulkDeletePagesInputs"></div>
+                        </form>
                         <table class="table">
                             <thead>
                                 <tr>
+                                    <th scope="col" style="width: 38px;">
+                                        <input type="checkbox" class="form-check-input" id="selectAllPages" title="Select All">
+                                    </th>
                                     <th scope="col">#</th>
                                     <th scope="col">Title</th>
                                     <th scope="col">Slug</th>
@@ -54,6 +67,9 @@
                                 @endphp
                                 @foreach ($pages as $page)
                                     <tr>
+                                        <td>
+                                            <input type="checkbox" class="form-check-input page-row-checkbox" value="{{ $page->id }}">
+                                        </td>
                                         <th scope="row">{{ $startIndex++ }}</th>
                                         <td>{{ $page->title }}</td>
                                         <td>{{ $page->slug }}</td>
@@ -151,4 +167,52 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectAll = document.getElementById('selectAllPages');
+            const checkboxes = Array.from(document.querySelectorAll('.page-row-checkbox'));
+            const deleteBtn = document.getElementById('bulkDeletePagesBtn');
+            const countSpan = document.getElementById('selectedPagesCount');
+            const bulkForm = document.getElementById('bulkDeletePagesForm');
+            const inputsContainer = document.getElementById('bulkDeletePagesInputs');
+
+            function updateBulkState() {
+                const checked = checkboxes.filter(cb => cb.checked);
+                countSpan.textContent = checked.length;
+                deleteBtn.classList.toggle('d-none', checked.length === 0);
+                if (selectAll) {
+                    selectAll.checked = checkboxes.length > 0 && checked.length === checkboxes.length;
+                    selectAll.indeterminate = checked.length > 0 && checked.length < checkboxes.length;
+                }
+            }
+
+            if (selectAll) {
+                selectAll.addEventListener('change', function () {
+                    checkboxes.forEach(cb => cb.checked = this.checked);
+                    updateBulkState();
+                });
+            }
+
+            checkboxes.forEach(cb => cb.addEventListener('change', updateBulkState));
+
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', function () {
+                    const checked = checkboxes.filter(cb => cb.checked);
+                    if (checked.length === 0) return;
+                    if (!confirm('Are you sure you want to delete ' + checked.length + ' selected custom page(s)?')) return;
+
+                    inputsContainer.innerHTML = '';
+                    checked.forEach(cb => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'ids[]';
+                        input.value = cb.value;
+                        inputsContainer.appendChild(input);
+                    });
+                    bulkForm.submit();
+                });
+            }
+        });
+    </script>
 @endsection
