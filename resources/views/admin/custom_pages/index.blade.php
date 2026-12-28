@@ -29,11 +29,16 @@
                         </div>
                         <div class="row mb-3 align-items-center">
                             <div class="col-md-6">
-                                <form action="{{ route('custom-pages.index') }}" method="GET" class="d-flex">
-                                    <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Search custom pages by title or slug..." value="{{ request('search') }}">
+                                <form action="{{ route('custom-pages.index') }}" method="GET" class="d-flex align-items-center gap-2">
+                                    <input type="text" name="search" class="form-control form-control-sm" placeholder="Search custom pages by title or slug..." value="{{ request('search') }}">
+                                    <select name="per_page" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()" title="Rows per page">
+                                        @foreach ([10, 25, 50, 100, 250, 500] as $size)
+                                            <option value="{{ $size }}" {{ ($perPage ?? 10) == $size ? 'selected' : '' }}>{{ $size }} / page</option>
+                                        @endforeach
+                                    </select>
                                     <button type="submit" class="btn btn-sm btn-primary">Search</button>
                                     @if(request('search'))
-                                        <a href="{{ route('custom-pages.index') }}" class="btn btn-sm btn-secondary ms-2">Clear</a>
+                                        <a href="{{ route('custom-pages.index', ['per_page' => $perPage ?? 10]) }}" class="btn btn-sm btn-secondary">Clear</a>
                                     @endif
                                 </form>
                             </div>
@@ -89,7 +94,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        {{ $pages->appends(['search' => request('search')])->links() }}
+                        {{ $pages->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

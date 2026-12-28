@@ -12,10 +12,14 @@ class contactController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $contacts = Contact::latest()->paginate(10);
-        return view('admin.query.contacts', compact('contacts'));
+        $perPage = (int) $request->input('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100, 250, 500], true)) {
+            $perPage = 10;
+        }
+        $contacts = Contact::latest()->paginate($perPage)->withQueryString();
+        return view('admin.query.contacts', compact('contacts', 'perPage'));
     }
     /**
      * Show the form for creating a new resource.

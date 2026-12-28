@@ -8,7 +8,14 @@
                     <div class="card-body">
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 mt-2 gap-2">
                             <h5 class="card-title mb-0">All Contacts</h5>
-                            <div class="d-flex gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <form action="{{ route('contacts.index') }}" method="GET" class="d-inline-flex align-items-center">
+                                    <select name="per_page" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()" title="Rows per page">
+                                        @foreach ([10, 25, 50, 100, 250, 500] as $size)
+                                            <option value="{{ $size }}" {{ ($perPage ?? 10) == $size ? 'selected' : '' }}>{{ $size }} / page</option>
+                                        @endforeach
+                                    </select>
+                                </form>
                                 <a href="{{ route('admin.enquiries.export-csv') }}" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-file-earmark-spreadsheet"></i> View Leads Sheet
                                 </a>

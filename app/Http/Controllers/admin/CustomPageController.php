@@ -26,9 +26,13 @@ class CustomPageController extends Controller
                     ->orWhere('slug', 'LIKE', "%{$search}%");
             });
         }
-        $pages = $query->orderBy('id', 'desc')->paginate(10);
+        $perPage = (int) $request->input('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100, 250, 500], true)) {
+            $perPage = 10;
+        }
+        $pages = $query->orderBy('id', 'desc')->paginate($perPage)->withQueryString();
         $cssFiles = $this->getCssFiles();
-        return view('admin.custom_pages.index', compact('pages', 'cssFiles'));
+        return view('admin.custom_pages.index', compact('pages', 'cssFiles', 'perPage'));
     }
 
     /**

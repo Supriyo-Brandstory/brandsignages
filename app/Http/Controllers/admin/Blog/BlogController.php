@@ -32,9 +32,13 @@ class BlogController extends Controller
                     ->orWhere('content', 'LIKE', "%{$search}%");
             });
         }
-        $blogs = $query->orderBy('id', 'desc')->paginate(10);
+        $perPage = (int) $request->input('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100, 250, 500], true)) {
+            $perPage = 10;
+        }
+        $blogs = $query->orderBy('id', 'desc')->paginate($perPage)->withQueryString();
         $subcategories = BlogSubCategory::all();
-        return view('admin.blogs.index', compact('blogs', 'subcategories'));
+        return view('admin.blogs.index', compact('blogs', 'subcategories', 'perPage'));
     }
 
     /**
