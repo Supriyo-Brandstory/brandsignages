@@ -791,14 +791,51 @@ class frontendController extends Controller
             ]);
         }
 
-        $validator = Validator::make($request->all(), [
-            'first_name'   => 'required|string|max:255',
-            'last_name'    => 'nullable|string|max:255',
-            'email'        => 'nullable|email|max:255',
-            'phone_number' => 'required|string|max:20',
-            'message'      => 'nullable|string|max:5000',
-            'location'     => 'nullable|string|max:255',
-            'captcha'      => 'nullable',
+        $formType = $request->input('form_type', 'general');
+
+        if ($formType === 'partner') {
+            $rules = [
+                'first_name'            => 'required|string|max:255',
+                'business_name'         => 'required|string|max:255',
+                'phone_number'          => 'required|string|max:20',
+                'email'                 => 'required|email|max:255',
+                'location'              => 'required|string|max:255',
+                'company_website'       => 'nullable|string|max:255',
+                'nature_of_business'    => 'required|string|max:255',
+                'years_in_business'     => 'nullable|string|max:100',
+                'serviceable_locations' => 'required|string|max:500',
+                'message'               => 'required|string|max:5000',
+                'portfolio_files'       => 'nullable|array',
+                'portfolio_files.*'     => 'file|mimes:pdf,doc,docx,jpg,jpeg,png,webp,zip|max:10240',
+                'privacy_consent'       => 'accepted',
+                'captcha'               => 'nullable',
+            ];
+        } elseif ($formType === 'enquiry') {
+            $rules = [
+                'first_name'   => 'required|string|max:255',
+                'company_name' => 'nullable|string|max:255',
+                'phone_number' => 'required|string|max:20',
+                'email'        => 'nullable|email|max:255',
+                'location'     => 'required|string|max:255',
+                'budget'       => 'nullable|string|max:100',
+                'message'      => 'required|string|max:5000',
+                'captcha'      => 'nullable',
+            ];
+        } else {
+            $rules = [
+                'first_name'   => 'required|string|max:255',
+                'last_name'    => 'nullable|string|max:255',
+                'email'        => 'nullable|email|max:255',
+                'phone_number' => 'required|string|max:20',
+                'message'      => 'nullable|string|max:5000',
+                'location'     => 'nullable|string|max:255',
+                'captcha'      => 'nullable',
+            ];
+        }
+
+        $validator = Validator::make($request->all(), $rules, [
+            'privacy_consent.accepted' => 'You must agree to the Privacy Policy to continue.',
+            'portfolio_files.*.max' => 'Each uploaded file must not exceed 10MB.',
         ]);
 
         if ($validator->fails()) {
@@ -810,14 +847,62 @@ class frontendController extends Controller
                 ->withInput();
         }
 
-        $contact = Contact::create($request->except('captcha', '_token', 'website_url'));
+        $first_name = trim((string) $request->input('first_name', ''));
+        $last_name  = trim((string) $request->input('last_name', ''));
+        $email      = trim((string) $request->input('email', ''));
+        $rawPhone   = trim((string) $request->input('phone_number', ''));
+        $message    = trim((string) $request->input('message', ''));
+        $location   = trim((string) $request->input('location', ''));
 
-        $first_name = isset($request->first_name) ? trim($request->first_name) : '';
-        $last_name  = isset($request->last_name) ? trim($request->last_name) : '';
-        $email      = isset($request->email) ? trim($request->email) : '';
-        $rawPhone   = isset($request->phone_number) ? trim($request->phone_number) : '';
-        $message    = isset($request->message) ? trim($request->message) : '';
-        $location   = isset($request->location) ? trim($request->location) : '';
+        $uploadedFilePaths = [];
+        $uploadedFileUrls = [];
+        if ($request->hasFile('portfolio_files')) {
+            foreach ($request->file('portfolio_files') as $file) {
+                if ($file && $file->isValid()) {
+                    $stored = $file->store('contacts/portfolios', 'public');
+                    $uploadedFilePaths[] = storage_path('app/public/' . $stored);
+                    $uploadedFileUrls[] = asset('storage/' . $stored);
+                }
+            }
+        }
+
+        $detailLines = [];
+        $companyOrBusiness = '';
+        if ($formType === 'partner') {
+            $companyOrBusiness = trim((string) $request->input('business_name', ''));
+            $detailLines[] = 'Form Type: Business / Partner Registration';
+            $detailLines[] = 'Business Name: ' . $companyOrBusiness;
+            if ($location) $detailLines[] = 'Business Location: ' . $location;
+            if ($request->filled('company_website')) $detailLines[] = 'Company Website: ' . trim($request->input('company_website'));
+            $detailLines[] = 'Nature of Business: ' . trim((string) $request->input('nature_of_business'));
+            if ($request->filled('years_in_business')) $detailLines[] = 'Years in Business: ' . trim($request->input('years_in_business'));
+            $detailLines[] = 'Serviceable Locations: ' . trim((string) $request->input('serviceable_locations'));
+            $detailLines[] = 'About Business: ' . $message;
+            if (!empty($uploadedFileUrls)) {
+                $detailLines[] = 'Portfolio Files: ' . implode(', ', $uploadedFileUrls);
+            }
+        } elseif ($formType === 'enquiry') {
+            $companyOrBusiness = trim((string) $request->input('company_name', ''));
+            $detailLines[] = 'Form Type: Project Enquiry';
+            if ($companyOrBusiness) $detailLines[] = 'Company / Brand: ' . $companyOrBusiness;
+            if ($location) $detailLines[] = 'Project Location: ' . $location;
+            if ($request->filled('budget')) $detailLines[] = 'Estimated Budget (INR): ' . trim($request->input('budget'));
+            $detailLines[] = 'Requirements: ' . $message;
+        } else {
+            if ($message) $detailLines[] = $message;
+            if ($location) $detailLines[] = 'Location: ' . $location;
+        }
+
+        $fullMessage = implode("\n", $detailLines);
+
+        $contact = Contact::create([
+            'first_name'   => $first_name,
+            'last_name'    => $last_name ?: $companyOrBusiness,
+            'email'        => $email ?: null,
+            'phone_number' => $rawPhone,
+            'location'     => $location ?: null,
+            'message'      => $fullMessage,
+        ]);
 
         $phoneDigits = preg_replace('/\D+/', '', $rawPhone);
         if (strlen($phoneDigits) === 10 && preg_match('/^[6-9]/', $phoneDigits)) {
@@ -831,21 +916,16 @@ class frontendController extends Controller
         }
         $phone = $rawPhone;
 
-        $itemName = trim($first_name . ' ' . $last_name);
+        $itemName = trim($first_name . ($last_name ? ' ' . $last_name : ($companyOrBusiness ? ' (' . $companyOrBusiness . ')' : '')));
         if (empty($itemName)) {
             $itemName = 'New Lead - ' . ($phone ?: 'Website Inquiry');
-        }
-
-        $fullMessage = $message;
-        if (!empty($location)) {
-            $fullMessage = (!empty($fullMessage) ? $fullMessage . "\nLocation: " : "Location: ") . $location;
         }
 
         $apiToken = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjczNTYxODA4MSwiYWFpIjoxMSwidWlkIjo3ODE2NDU5OCwiaWFkIjoiMjAyNi0xMi0yM1QwNDo0NzoyNy40MzJaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6MzAzMTc0NjksInJnbiI6ImFwc2UyIn0.aJqfDwQJG82XO9gAqkcdjZvtPF2mcOKpjznV1RzXH88';
 
         $columnValues = [
             "text_mm0rryke"      => $first_name,
-            "text_mm0rwxvf"      => $last_name,
+            "text_mm0rwxvf"      => $last_name ?: $companyOrBusiness,
             "phone_mm0ry4vs"     => $mondayPhone,
             "long_text_mm0r8jx2" => $fullMessage,
         ];
@@ -914,14 +994,14 @@ class frontendController extends Controller
 
         try {
             \App\Services\LeadCsvService::append([
-                'lead_type' => 'Contact',
+                'lead_type' => $formType === 'partner' ? 'Partner' : 'Contact',
                 'name' => $itemName,
                 'email' => $email,
                 'phone' => $phone,
-                'position' => 'Contact Inquiry',
-                'experience' => '',
+                'position' => $companyOrBusiness ?: 'Contact Inquiry',
+                'experience' => $formType === 'partner' ? trim((string) $request->input('years_in_business', '')) : trim((string) $request->input('budget', '')),
                 'nationality' => $location,
-                'message' => $message,
+                'message' => $fullMessage,
                 'page_url' => $request->headers->get('referer', url('/contact-us')),
                 'monday_status' => $mondaySyncStatus === 'synced' ? 'Synced' : 'Not Synced',
                 'monday_item_id' => $mondayItemId ?: '',
@@ -934,20 +1014,26 @@ class frontendController extends Controller
         try {
             $notifyTo = config('mail.from.address');
             if (!empty($notifyTo)) {
-                $mailBody = "New Contact Lead\n"
+                $subjectPrefix = $formType === 'partner' ? 'New Business / Partner Registration' : 'New Website Lead';
+                $mailBody = "{$subjectPrefix}\n"
                     . "Name: {$itemName}\n"
                     . "Phone: {$phone}\n"
                     . "Email: " . ($email ?: 'N/A') . "\n"
                     . "Location: " . ($location ?: 'N/A') . "\n"
-                    . "Message: " . ($message ?: 'N/A') . "\n"
+                    . "Details:\n{$fullMessage}\n"
                     . "Monday Item ID: " . ($mondayItemId ?: 'N/A');
 
-                \Illuminate\Support\Facades\Mail::raw($mailBody, function ($mail) use ($notifyTo, $itemName, $email) {
+                \Illuminate\Support\Facades\Mail::raw($mailBody, function ($mail) use ($notifyTo, $itemName, $email, $subjectPrefix, $uploadedFilePaths) {
                     $mail->to($notifyTo)
-                        ->cc(['leads@brandstory.in', 'bala@brandstory.in'])
-                        ->subject("New Website Lead: {$itemName}");
+                        ->cc(['leads@brandstory.in', 'bala@brandstory.in', 'supriyo@brandstory.in'])
+                        ->subject("{$subjectPrefix}: {$itemName}");
                     if (!empty($email)) {
                         $mail->replyTo($email, $itemName);
+                    }
+                    foreach ($uploadedFilePaths as $filePath) {
+                        if (file_exists($filePath)) {
+                            $mail->attach($filePath);
+                        }
                     }
                 });
             }
@@ -955,12 +1041,16 @@ class frontendController extends Controller
             Log::warning('Contact email notification error: ' . $e->getMessage());
         }
 
+        $successMessage = $formType === 'partner'
+            ? 'Thank you! Your business registration has been submitted successfully.'
+            : 'Thank you! Your enquiry has been submitted successfully.';
+
         if ($request->ajax() || $request->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Your message has been sent successfully!']);
+            return response()->json(['success' => true, 'message' => $successMessage]);
         }
 
         return redirect()->back()
-            ->with('success', 'Your message has been sent successfully!');
+            ->with('success', $successMessage);
     }
 
 
