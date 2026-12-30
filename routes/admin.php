@@ -3,7 +3,6 @@
 use App\Http\Controllers\admin\auth\AuthController;
 use App\Http\Controllers\admin\Blog\BlogController;
 use App\Http\Controllers\admin\dashboard\DashboardController;
-use App\Http\Controllers\admin\query\coustomQuery;
 use App\Http\Controllers\admin\seo\SEOController;
 use App\Http\Controllers\admin\sitemap\SitemapController;
 use App\Http\Controllers\admin\Blog\CategoryController;
@@ -48,7 +47,6 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
     Route::delete('blogs/{id}/gallery/{index}', [BlogController::class, 'deleteGalleryImage'])->name('blogs.deleteGalleryImage');
     route::resource('contacts', contactController::class);
     Route::get('/enquiries-export-csv', [contactController::class, 'exportCsv'])->name('admin.enquiries.export-csv');
-    route::resource('custom-inquiries', coustomQuery::class);
 
     Route::post('/custom-pages/bulk-upload', [CustomPageController::class, 'bulkUpload'])->name('custom-pages.bulk-upload');
     Route::get('/custom-pages/sample-file', [CustomPageController::class, 'downloadSampleFile'])->name('custom-pages.sample-file');

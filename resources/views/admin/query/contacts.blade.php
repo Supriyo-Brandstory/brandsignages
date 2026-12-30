@@ -22,10 +22,7 @@
                                     @endif
                                 </form>
                                 <a href="{{ route('admin.enquiries.export-csv') }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-file-earmark-spreadsheet"></i> View Leads Sheet
-                                </a>
-                                <a href="{{ route('admin.enquiries.export-csv', ['download' => 'xlsx']) }}" class="btn btn-sm btn-success">
-                                    <i class="bi bi-file-earmark-excel"></i> Download Excel (.xlsx)
+                                    <i class="bi bi-file-earmark-spreadsheet"></i> View Leads CSV
                                 </a>
                             </div>
                         </div>
@@ -34,15 +31,15 @@
                             <p id="flash-message" class="alert alert-info">{{ Session::get('msg') }}</p>
                         @endif
 
-                        <table class="table">
-                            <thead>
+                        <div class="table-responsive" style="min-width: 0;">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead class="table-light">
                                 <tr>
                                     <th scope="col">#</th>
+                                    <th scope="col">Lead Type</th>
                                     <th scope="col">Name</th>
                                     <th scope="col">Email</th>
                                     <th scope="col">Phone</th>
-                                    <th scope="col">Location</th>
-                                    <th scope="col">Details / Message</th>
                                     <th scope="col">Monday CRM</th>
                                     <th scope="col">Received At</th>
                                     <th scope="col">Action</th>
@@ -53,13 +50,28 @@
                                     $startIndex = ($contacts->currentPage() - 1) * $contacts->perPage() + 1;
                                 @endphp
                                 @foreach ($contacts as $contact)
+                                    @php
+                                        $msgText = (string) ($contact->message ?? '');
+                                        if (str_contains($msgText, 'Form Type: Business / Partner Registration')) {
+                                            $leadType = 'Business Registration';
+                                            $leadBadge = 'bg-primary';
+                                        } elseif (str_contains($msgText, 'Form Type: Custom Signage Inquiry')) {
+                                            $leadType = 'Custom Inquiry';
+                                            $leadBadge = 'bg-warning text-dark';
+                                        } elseif (str_contains($msgText, 'Form Type: Project Enquiry')) {
+                                            $leadType = 'Project Enquiry';
+                                            $leadBadge = 'bg-info text-dark';
+                                        } else {
+                                            $leadType = 'Website Lead';
+                                            $leadBadge = 'bg-secondary';
+                                        }
+                                    @endphp
                                     <tr>
                                         <th scope="row">{{ $startIndex++ }}</th>
-                                        <td>{{ $contact->first_name }} {{ $contact->last_name }}</td>
-                                        <td>{{ $contact->email }}</td>
+                                        <td><span class="badge {{ $leadBadge }}">{{ $leadType }}</span></td>
+                                        <td>{{ trim($contact->first_name . ' ' . $contact->last_name) }}</td>
+                                        <td>{{ $contact->email ?: '—' }}</td>
                                         <td>{{ $contact->phone_number }}</td>
-                                        <td>{{ $contact->location ?: '—' }}</td>
-                                        <td>{{ Str::limit($contact->message, 60) }}</td>
                                         <td>
                                             @if ($contact->monday_sync_status === 'synced')
                                                 <span class="badge bg-success">Synced</span>
@@ -72,14 +84,15 @@
                                                 <span class="badge bg-secondary">Pending</span>
                                             @endif
                                         </td>
-                                        <td>{{ \Carbon\Carbon::parse($contact->created_at)->isoFormat('Do MMMM YYYY, h:mm A') }}</td>
-                                        <td>
-                                            <a href="#" class="text-info view-contact" 
+                                        <td class="small text-nowrap">{{ \Carbon\Carbon::parse($contact->created_at)->isoFormat('Do MMM YYYY, h:mm A') }}</td>
+                                        <td class="text-nowrap">
+                                            <a href="#" class="text-info view-contact me-2" 
                                             data-id="{{ $contact->id }}"
-                                            data-name="{{ $contact->first_name }} {{ $contact->last_name }}"
-                                            data-email="{{ $contact->email }}"
+                                            data-type="{{ $leadType }}"
+                                            data-name="{{ trim($contact->first_name . ' ' . $contact->last_name) }}"
+                                            data-email="{{ $contact->email ?: '—' }}"
                                             data-phone="{{ $contact->phone_number }}"
-                                            data-location="{{ $contact->location }}"
+                                            data-location="{{ $contact->location ?: '—' }}"
                                             data-message="{{ $contact->message }}"
                                             data-monday="{{ $contact->monday_sync_status === 'synced' ? 'Synced (#' . $contact->monday_item_id . ')' : ucfirst($contact->monday_sync_status ?? 'pending') }}"
                                             data-received="{{ \Carbon\Carbon::parse($contact->created_at)->isoFormat('Do MMMM YYYY, h:mm A') }}"
@@ -99,8 +112,9 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        </div>
 
-                        {{ $contacts->links() }}
+                        {{ $contacts->appends(request()->query())->links() }}
                         <!-- End Table -->
                     </div>
                 </div>
@@ -117,6 +131,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <p><strong>Lead Type:</strong> <span id="contact-type" class="badge bg-secondary"></span></p>
                     <p><strong>Name:</strong> <span id="contact-name"></span></p>
                     <p><strong>Email:</strong> <span id="contact-email"></span></p>
                     <p><strong>Phone:</strong> <span id="contact-phone"></span></p>
@@ -138,6 +153,7 @@
     <script>
         $(document).ready(function () {
             $(".view-contact").click(function () {
+                let type = $(this).data("type");
                 let name = $(this).data("name");
                 let email = $(this).data("email");
                 let phone = $(this).data("phone");
@@ -146,6 +162,7 @@
                 let monday = $(this).data("monday");
                 let received = $(this).data("received");
 
+                $("#contact-type").text(type);
                 $("#contact-name").text(name);
                 $("#contact-email").text(email);
                 $("#contact-phone").text(phone);

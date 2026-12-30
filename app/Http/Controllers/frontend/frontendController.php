@@ -1282,7 +1282,133 @@ class frontendController extends Controller
             $validatedData['image'] = $imagePath;
         }
 
-        CustomInquiry::create($validatedData);
+        $fullName = trim((string) $validatedData['name']);
+        $firstName = $fullName;
+        $lastName = '';
+        $nameParts = preg_split('/\s+/', $fullName);
+        if (is_array($nameParts) && count($nameParts) > 1) {
+            $lastName = array_pop($nameParts);
+            $firstName = implode(' ', $nameParts);
+        }
+
+        $rawPhone = trim((string) $validatedData['phone']);
+        $phoneDigits = preg_replace('/\D+/', '', $rawPhone);
+        $cleanPhone = preg_replace('/[\s\-()]+/', '', $rawPhone);
+        if (strlen($phoneDigits) === 10) {
+            $mondayPhone = [
+                'phone' => '+91' . $phoneDigits,
+                'countryShortName' => 'IN',
+            ];
+        } elseif (str_starts_with($cleanPhone, '+')) {
+            $mondayPhone = $cleanPhone;
+        } else {
+            $mondayPhone = $phoneDigits;
+        }
+
+        $messageLines = [
+            'Form Type: Custom Signage Inquiry',
+            'Type: ' . $validatedData['type'],
+            'Title: ' . $validatedData['title'],
+            'Size (H x W): ' . $validatedData['height'] . ' x ' . $validatedData['width'],
+        ];
+        if (!empty($validatedData['image'])) {
+            $messageLines[] = 'Uploaded Image: ' . asset('storage/' . $validatedData['image']);
+        }
+        $mondayMessage = implode("\n", $messageLines);
+
+        $contact = Contact::create([
+            'first_name'   => $firstName,
+            'last_name'    => $lastName ?: null,
+            'email'        => $validatedData['email'],
+            'phone_number' => $rawPhone,
+            'location'     => null,
+            'message'      => $mondayMessage,
+        ]);
+
+        $mondayItemId = null;
+        $mondaySyncStatus = 'failed';
+        try {
+            $apiToken = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjczNTYxODA4MSwiYWFpIjoxMSwidWlkIjo3ODE2NDU5OCwiaWFkIjoiMjAyNi0xMi0yM1QwNDo0NzoyNy40MzJaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6MzAzMTc0NjksInJnbiI6ImFwc2UyIn0.aJqfDwQJG82XO9gAqkcdjZvtPF2mcOKpjznV1RzXH88';
+            $columnValues = [
+                'date_mm0r5x7b'      => ['date' => now()->format('Y-m-d')],
+                'text_mm0rryke'      => $firstName,
+                'text_mm0rwxvf'      => $lastName,
+                'email_mm0rwtqa'     => ['email' => $validatedData['email'], 'text' => $validatedData['email']],
+                'phone_mm0ry4vs'     => $mondayPhone,
+                'long_text_mm0r8jx2' => ['text' => $mondayMessage],
+            ];
+
+            $mutation = 'mutation ($boardId: ID!, $groupId: String!, $itemName: String!, $columnValues: JSON!) {
+                create_item (
+                    board_id: $boardId,
+                    group_id: $groupId,
+                    item_name: $itemName,
+                    column_values: $columnValues
+                ) {
+                    id
+                }
+            }';
+
+            $postData = json_encode([
+                'query' => $mutation,
+                'variables' => [
+                    'boardId'      => '5026737339',
+                    'groupId'      => 'topics', // Inbound Leads
+                    'itemName'     => $fullName,
+                    'columnValues' => json_encode($columnValues, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                ],
+            ]);
+
+            $ch = curl_init('https://api.monday.com/v2');
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Content-Type: application/json',
+                'API-Version: 2024-10',
+                'Authorization: ' . $apiToken,
+            ]);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+            $response = curl_exec($ch);
+
+            if (curl_errno($ch)) {
+                Log::error('Monday Custom Inquiry Curl Error: ' . curl_error($ch));
+            } else {
+                $result = json_decode($response, true);
+                if (isset($result['errors'])) {
+                    Log::error('Monday Custom Inquiry Error: ' . print_r($result['errors'], true));
+                } elseif (!empty($result['data']['create_item']['id'])) {
+                    $mondayItemId = (string) $result['data']['create_item']['id'];
+                    $mondaySyncStatus = 'synced';
+                }
+            }
+            curl_close($ch);
+        } catch (\Throwable $e) {
+            Log::error('Monday Custom Inquiry Exception: ' . $e->getMessage());
+        }
+
+        $contact->update([
+            'monday_item_id'     => $mondayItemId,
+            'monday_sync_status' => $mondaySyncStatus,
+        ]);
+
+        try {
+            \App\Services\LeadCsvService::append([
+                'lead_type'      => 'Contact',
+                'name'           => $fullName,
+                'email'          => $validatedData['email'],
+                'phone'          => $rawPhone,
+                'position'       => 'Custom Signage Inquiry (' . $validatedData['title'] . ')',
+                'experience'     => $validatedData['height'] . ' x ' . $validatedData['width'],
+                'nationality'    => '',
+                'message'        => $mondayMessage,
+                'page_url'       => $request->headers->get('referer', url('/')),
+                'monday_status'  => $mondaySyncStatus === 'synced' ? 'Synced' : 'Not Synced',
+                'monday_item_id' => $mondayItemId ?: '',
+                'submitted_at'   => $contact->created_at?->format('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Custom inquiry CSV append error: ' . $e->getMessage());
+        }
 
         try {
             $notifyTo = config('mail.from.address');
@@ -1293,12 +1419,20 @@ class frontendController extends Controller
                     . "Size (H x W): {$validatedData['height']} x {$validatedData['width']}\n"
                     . "Name: {$validatedData['name']}\n"
                     . "Email: {$validatedData['email']}\n"
-                    . "Phone: {$validatedData['phone']}";
+                    . "Phone: {$validatedData['phone']}\n"
+                    . "Monday Item ID: " . ($mondayItemId ?: 'N/A');
 
                 \Illuminate\Support\Facades\Mail::raw($mailBody, function ($mail) use ($notifyTo, $validatedData) {
                     $mail->to($notifyTo)
-                        ->cc(['leads@brandstory.in', 'bala@brandstory.in'])
+                        ->cc(['leads@brandstory.in', 'bala@brandstory.in', 'supriyo@brandstory.in'])
+                        ->replyTo($validatedData['email'], $validatedData['name'])
                         ->subject("New Custom Inquiry: {$validatedData['name']}");
+                    if (!empty($validatedData['image'])) {
+                        $imgFullPath = storage_path('app/public/' . $validatedData['image']);
+                        if (file_exists($imgFullPath)) {
+                            $mail->attach($imgFullPath);
+                        }
+                    }
                 });
             }
         } catch (\Throwable $e) {

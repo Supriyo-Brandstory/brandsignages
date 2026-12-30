@@ -99,40 +99,45 @@ class contactController extends Controller
      */
     public function exportCsv(Request $request)
     {
+        $month = LeadCsvService::sanitizeMonth($request->query('month'));
         $download = $request->query('download');
-
-        if ($download === 'xlsx') {
-            $xlsxPath = LeadCsvService::generateTabbedXlsx();
-            return response()->download($xlsxPath, 'brandsignages_leads_' . now()->format('Y-m-d_His') . '.xlsx', [
-                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            ])->deleteFileAfterSend(true);
-        }
+        $fileSuffix = $month === 'all' ? 'all_months' : $month;
 
         if ($download === 'csv') {
-            $type = in_array($request->query('type'), ['contact', 'career', 'all'], true)
+            $type = in_array($request->query('type'), ['contact', 'register', 'business', 'career', 'all'], true)
                 ? $request->query('type')
                 : 'all';
-            $csvPath = LeadCsvService::generateFilteredCsv($type);
-            return response()->download($csvPath, "brandsignages_{$type}_leads_" . now()->format('Y-m-d_His') . '.csv', [
+            $csvNameType = $type === 'business' ? 'register' : $type;
+            $csvPath = LeadCsvService::generateFilteredCsv($type, $month);
+            return response()->download($csvPath, "leads-{$csvNameType}-{$fileSuffix}.csv", [
                 'Content-Type' => 'text/csv',
             ])->deleteFileAfterSend(true);
         }
 
-        $path = LeadCsvService::ensureFileExists();
+        if ($request->boolean('preview')) {
+            $type = in_array($request->query('type'), ['contact', 'register', 'career'], true)
+                ? $request->query('type')
+                : 'contact';
+            $data = LeadCsvService::readTyped($type, $month);
+            return response()->json([
+                'filename' => "leads-{$type}-{$fileSuffix}.csv",
+                'headers' => $data['headers'],
+                'rows' => $data['rows'],
+            ]);
+        }
+
+        $path = LeadCsvService::ensureFileExists('contact', $month);
 
         if ($request->boolean('download')) {
-            return response()->download($path, 'all_leads_' . now()->format('Y-m-d_His') . '.csv', [
+            return response()->download($path, "leads-{$fileSuffix}.csv", [
                 'Content-Type' => 'text/csv',
             ]);
         }
 
-        $grouped = LeadCsvService::readGrouped();
+        $monthlyFiles = LeadCsvService::getMonthlySummaries();
 
         return view('admin.query.leads-csv', [
-            'headers' => $grouped['headers'],
-            'contactRows' => $grouped['contact'],
-            'careerRows' => $grouped['career'],
-            'allRows' => $grouped['all'],
+            'monthlyFiles' => $monthlyFiles,
         ]);
     }
 }

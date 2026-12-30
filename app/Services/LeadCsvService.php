@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 
 class LeadCsvService
@@ -21,17 +22,45 @@ class LeadCsvService
         'Submitted At',
     ];
 
-    public static function getCsvPath(): string
+    public const TYPES = ['contact', 'register', 'career'];
+
+    public static function sanitizeMonth(?string $month): string
     {
-        return storage_path('app/leads/all_leads.csv');
+        if ($month === 'all') {
+            return 'all';
+        }
+        if (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) {
+            return $month;
+        }
+        return now()->format('Y-m');
     }
 
-    /**
-     * Ensure the combined CSV file and its directory exist with headers.
-     */
-    public static function ensureFileExists(): string
+    public static function normalizeType(string $rawType): string
     {
-        $path = self::getCsvPath();
+        $t = strtolower(trim($rawType));
+        if ($t === 'career') {
+            return 'career';
+        }
+        if (in_array($t, ['partner', 'business', 'business lead', 'register'], true)) {
+            return 'register';
+        }
+        return 'contact';
+    }
+
+    public static function getCsvPath(string $type = 'contact', ?string $month = null): string
+    {
+        $resolvedMonth = self::sanitizeMonth($month);
+        if ($resolvedMonth === 'all') {
+            $resolvedMonth = now()->format('Y-m');
+        }
+        $resolvedType = in_array($type, self::TYPES, true) ? $type : 'contact';
+
+        return storage_path("app/leads/leads-{$resolvedType}-{$resolvedMonth}.csv");
+    }
+
+    protected static function ensureSingleTypedMonthFile(string $type, string $month): string
+    {
+        $path = storage_path("app/leads/leads-{$type}-{$month}.csv");
         $dir = dirname($path);
 
         if (!File::isDirectory($dir)) {
@@ -52,11 +81,127 @@ class LeadCsvService
     }
 
     /**
-     * Append a single lead row (Contact or Career) to the combined CSV.
+     * One-time migration: split legacy all_leads.csv / leads-YYYY-MM.csv into
+     * leads-contact-YYYY-MM.csv, leads-register-YYYY-MM.csv, and leads-career-YYYY-MM.csv.
+     */
+    protected static function migrateLegacyFilesIfNeeded(): void
+    {
+        $markerPath = storage_path('app/leads/.typed_monthly_migrated');
+        if (File::exists($markerPath)) {
+            return;
+        }
+
+        $legacyFiles = [];
+        $allLegacy = storage_path('app/leads/all_leads.csv');
+        if (File::exists($allLegacy)) {
+            $legacyFiles[] = $allLegacy;
+        }
+        foreach (glob(storage_path('app/leads/leads-[0-9][0-9][0-9][0-9]-[0-9][0-9].csv')) ?: [] as $f) {
+            $legacyFiles[] = $f;
+        }
+
+        $seenKeys = [];
+        foreach ($legacyFiles as $legacyPath) {
+            $fp = fopen($legacyPath, 'r');
+            if (!$fp) {
+                continue;
+            }
+            fgetcsv($fp); // skip header
+            while (($row = fgetcsv($fp)) !== false) {
+                if (count(array_filter($row, fn ($v) => trim((string) $v) !== '')) === 0) {
+                    continue;
+                }
+                $dedupKey = implode('|', $row);
+                if (isset($seenKeys[$dedupKey])) {
+                    continue;
+                }
+                $seenKeys[$dedupKey] = true;
+
+                $type = self::normalizeType((string) ($row[0] ?? 'contact'));
+                $submittedAt = $row[11] ?? '';
+                try {
+                    $month = !empty($submittedAt) ? Carbon::parse($submittedAt)->format('Y-m') : now()->format('Y-m');
+                } catch (\Throwable $e) {
+                    $month = now()->format('Y-m');
+                }
+
+                $targetPath = self::ensureSingleTypedMonthFile($type, $month);
+                $tfp = fopen($targetPath, 'a');
+                if ($tfp) {
+                    flock($tfp, LOCK_EX);
+                    fputcsv($tfp, $row);
+                    flock($tfp, LOCK_UN);
+                    fclose($tfp);
+                }
+            }
+            fclose($fp);
+        }
+
+        File::put($markerPath, now()->toDateTimeString());
+    }
+
+    /**
+     * Ensure the typed monthly CSV file exists with headers.
+     */
+    public static function ensureFileExists(string $type = 'contact', ?string $month = null): string
+    {
+        $dir = storage_path('app/leads');
+        if (!File::isDirectory($dir)) {
+            File::makeDirectory($dir, 0755, true);
+        }
+
+        self::migrateLegacyFilesIfNeeded();
+
+        $resolvedMonth = self::sanitizeMonth($month);
+        if ($resolvedMonth === 'all') {
+            $resolvedMonth = now()->format('Y-m');
+        }
+        $resolvedType = in_array($type, self::TYPES, true) ? $type : 'contact';
+
+        return self::ensureSingleTypedMonthFile($resolvedType, $resolvedMonth);
+    }
+
+    /**
+     * Ensure all 3 typed CSVs exist for the current month and list all available YYYY-MM months.
+     *
+     * @return array<int, string>
+     */
+    public static function getAvailableMonths(): array
+    {
+        $current = now()->format('Y-m');
+        foreach (self::TYPES as $type) {
+            self::ensureFileExists($type, $current);
+        }
+
+        $files = glob(storage_path('app/leads/leads-*-*.csv')) ?: [];
+        $months = [$current];
+
+        foreach ($files as $file) {
+            if (preg_match('/leads-(?:contact|register|career)-(\d{4}-\d{2})\.csv$/', basename($file), $m)) {
+                $months[] = $m[1];
+            }
+        }
+
+        $months = array_values(array_unique($months));
+        rsort($months);
+        return $months;
+    }
+
+    /**
+     * Append a single lead row to its typed monthly CSV:
+     * leads-contact-YYYY-MM.csv, leads-register-YYYY-MM.csv, or leads-career-YYYY-MM.csv.
      */
     public static function append(array $data): void
     {
-        $path = self::ensureFileExists();
+        $submittedAt = $data['submitted_at'] ?? now()->format('Y-m-d H:i:s');
+        try {
+            $month = Carbon::parse($submittedAt)->format('Y-m');
+        } catch (\Throwable $e) {
+            $month = now()->format('Y-m');
+        }
+
+        $type = self::normalizeType((string) ($data['lead_type'] ?? 'Contact'));
+        $path = self::ensureFileExists($type, $month);
 
         $row = [
             $data['lead_type'] ?? 'Contact',
@@ -70,7 +215,7 @@ class LeadCsvService
             $data['page_url'] ?? '',
             $data['monday_status'] ?? 'Not Synced',
             $data['monday_item_id'] ?? '',
-            $data['submitted_at'] ?? now()->format('Y-m-d H:i:s'),
+            $submittedAt,
         ];
 
         $fp = fopen($path, 'a');
@@ -83,29 +228,42 @@ class LeadCsvService
     }
 
     /**
-     * Read all rows from the combined CSV for browser display (newest first).
+     * Read rows from a specific typed monthly CSV (or all months for that type).
      *
      * @return array{headers: array<int, string>, rows: array<int, array<int, string>>}
      */
-    public static function readAll(): array
+    public static function readTyped(string $type, ?string $month = null): array
     {
-        $path = self::ensureFileExists();
+        self::migrateLegacyFilesIfNeeded();
+        $resolvedType = in_array($type, self::TYPES, true) ? $type : 'contact';
+        $resolvedMonth = self::sanitizeMonth($month);
+
+        $files = $resolvedMonth === 'all'
+            ? (glob(storage_path("app/leads/leads-{$resolvedType}-*.csv")) ?: [])
+            : [self::ensureFileExists($resolvedType, $resolvedMonth)];
+
+        sort($files);
         $headers = self::HEADERS;
         $rows = [];
 
-        $fp = fopen($path, 'r');
-        if ($fp) {
-            $first = fgetcsv($fp);
-            if (is_array($first) && !empty($first)) {
-                $headers = $first;
+        foreach ($files as $file) {
+            if (!File::exists($file)) {
+                continue;
             }
-            while (($line = fgetcsv($fp)) !== false) {
-                if (count(array_filter($line, fn ($v) => trim((string) $v) !== '')) === 0) {
-                    continue;
+            $fp = fopen($file, 'r');
+            if ($fp) {
+                $first = fgetcsv($fp);
+                if (is_array($first) && !empty($first)) {
+                    $headers = $first;
                 }
-                $rows[] = $line;
+                while (($line = fgetcsv($fp)) !== false) {
+                    if (count(array_filter($line, fn ($v) => trim((string) $v) !== '')) === 0) {
+                        continue;
+                    }
+                    $rows[] = $line;
+                }
+                fclose($fp);
             }
-            fclose($fp);
         }
 
         return [
@@ -115,41 +273,96 @@ class LeadCsvService
     }
 
     /**
-     * Read rows grouped into contact, career, and all (newest first).
-     *
-     * @return array{headers: array<int, string>, contact: array<int, array<int, string>>, career: array<int, array<int, string>>, all: array<int, array<int, string>>}
+     * Read rows grouped into contact, business (register), career, and all (newest first).
      */
-    public static function readGrouped(): array
+    public static function readGrouped(?string $month = null): array
     {
-        $data = self::readAll();
-        $contact = [];
-        $career = [];
+        $contactData = self::readTyped('contact', $month);
+        $registerData = self::readTyped('register', $month);
+        $careerData = self::readTyped('career', $month);
 
-        foreach ($data['rows'] as $row) {
-            $type = strtolower(trim((string) ($row[0] ?? '')));
-            if ($type === 'career') {
-                $career[] = $row;
-            } else {
-                $contact[] = $row;
-            }
-        }
+        $all = array_merge($contactData['rows'], $registerData['rows'], $careerData['rows']);
+        usort($all, fn ($a, $b) => strcmp((string) ($b[11] ?? ''), (string) ($a[11] ?? '')));
 
         return [
-            'headers' => $data['headers'],
-            'contact' => $contact,
-            'career' => $career,
-            'all' => $data['rows'],
+            'headers' => $contactData['headers'],
+            'contact' => $contactData['rows'],
+            'business' => $registerData['rows'],
+            'career' => $careerData['rows'],
+            'all' => $all,
         ];
     }
 
     /**
-     * Generate a temporary filtered CSV file for type = contact|career|all.
+     * Get per-month file metadata for Contact Us, Business Leads, Career, and All Leads.
+     *
+     * @return array<int, array<string, mixed>>
      */
-    public static function generateFilteredCsv(string $type = 'all'): string
+    public static function getMonthlySummaries(): array
     {
-        $grouped = self::readGrouped();
+        $months = self::getAvailableMonths();
+        $summaries = [];
+
+        foreach ($months as $month) {
+            try {
+                $monthLabel = Carbon::createFromFormat('Y-m', $month)->format('F Y');
+            } catch (\Throwable $e) {
+                $monthLabel = $month;
+            }
+
+            $perType = [];
+            $totalCount = 0;
+            $totalSize = 0;
+            $latestMtime = 0;
+
+            foreach (self::TYPES as $type) {
+                $path = self::ensureFileExists($type, $month);
+                $data = self::readTyped($type, $month);
+                $sizeBytes = File::exists($path) ? File::size($path) : 0;
+                $mtime = File::exists($path) ? File::lastModified($path) : time();
+
+                $count = count($data['rows']);
+                $totalCount += $count;
+                $totalSize += $sizeBytes;
+                if ($mtime > $latestMtime) {
+                    $latestMtime = $mtime;
+                }
+
+                $perType[$type] = [
+                    'filename' => "leads-{$type}-{$month}.csv",
+                    'count' => $count,
+                    'size' => $sizeBytes >= 1024 ? round($sizeBytes / 1024, 1) . ' KB' : $sizeBytes . ' B',
+                    'updated_at' => Carbon::createFromTimestamp($mtime)->format('d M Y, h:i A'),
+                ];
+            }
+
+            $summaries[] = [
+                'month' => $month,
+                'month_label' => $monthLabel,
+                'contact' => $perType['contact'],
+                'register' => $perType['register'],
+                'career' => $perType['career'],
+                'all' => [
+                    'filename' => "leads-all-{$month}.csv",
+                    'count' => $totalCount,
+                    'size' => $totalSize >= 1024 ? round($totalSize / 1024, 1) . ' KB' : $totalSize . ' B',
+                    'updated_at' => Carbon::createFromTimestamp($latestMtime ?: time())->format('d M Y, h:i A'),
+                ],
+            ];
+        }
+
+        return $summaries;
+    }
+
+    /**
+     * Generate a temporary filtered CSV file for type = contact|register|business|career|all.
+     */
+    public static function generateFilteredCsv(string $type = 'all', ?string $month = null): string
+    {
+        $grouped = self::readGrouped($month);
         $rows = match ($type) {
             'contact' => $grouped['contact'],
+            'register', 'business' => $grouped['business'],
             'career' => $grouped['career'],
             default => $grouped['all'],
         };
@@ -167,130 +380,4 @@ class LeadCsvService
         return $tmpPath;
     }
 
-    /**
-     * Generate a multi-tab .xlsx workbook with Sheet 1 = "Contact Us" and Sheet 2 = "Career"
-     * using PHP ZipArchive (no external composer dependency).
-     */
-    public static function generateTabbedXlsx(): string
-    {
-        $grouped = self::readGrouped();
-        $headers = $grouped['headers'];
-
-        $contactRows = array_merge([$headers], $grouped['contact']);
-        $careerRows = array_merge([$headers], $grouped['career']);
-
-        $xlsxPath = storage_path('app/leads/leads_sheet_' . uniqid() . '.xlsx');
-        $dir = dirname($xlsxPath);
-        if (!File::isDirectory($dir)) {
-            File::makeDirectory($dir, 0755, true);
-        }
-
-        $zip = new \ZipArchive();
-        if ($zip->open($xlsxPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Unable to create XLSX archive.');
-        }
-
-        $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-            . '</Types>';
-
-        $rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-            . '</Relationships>';
-
-        $workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets>'
-            . '<sheet name="Contact Us" sheetId="1" r:id="rId1"/>'
-            . '<sheet name="Career" sheetId="2" r:id="rId2"/>'
-            . '</sheets>'
-            . '</workbook>';
-
-        $workbookRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>'
-            . '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-            . '</Relationships>';
-
-        $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<fonts count="2">'
-            . '<font><sz val="11"/><name val="Calibri"/></font>'
-            . '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
-            . '</fonts>'
-            . '<fills count="3">'
-            . '<fill><patternFill patternType="none"/></fill>'
-            . '<fill><patternFill patternType="gray125"/></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FFE43D12"/><bgColor indexed="64"/></patternFill></fill>'
-            . '</fills>'
-            . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
-            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="2">'
-            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-            . '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
-            . '</cellXfs>'
-            . '</styleSheet>';
-
-        $zip->addFromString('[Content_Types].xml', $contentTypes);
-        $zip->addFromString('_rels/.rels', $rootRels);
-        $zip->addFromString('xl/workbook.xml', $workbook);
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
-        $zip->addFromString('xl/styles.xml', $styles);
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::buildWorksheetXml($contactRows));
-        $zip->addFromString('xl/worksheets/sheet2.xml', self::buildWorksheetXml($careerRows));
-        $zip->close();
-
-        return $xlsxPath;
-    }
-
-    /**
-     * Build OOXML worksheet XML with inline strings and styled header row.
-     */
-    protected static function buildWorksheetXml(array $rows): string
-    {
-        $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<sheetData>';
-
-        foreach ($rows as $rIdx => $row) {
-            $rowNumber = $rIdx + 1;
-            $styleAttr = $rIdx === 0 ? ' s="1"' : '';
-            $xml .= '<row r="' . $rowNumber . '">';
-
-            foreach ($row as $cIdx => $cellVal) {
-                $colLetter = self::columnIndexToLetter($cIdx);
-                $cellRef = $colLetter . $rowNumber;
-                $escaped = htmlspecialchars((string) $cellVal, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-                // Strip ASCII control characters invalid in XML 1.0
-                $escaped = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $escaped);
-
-                $xml .= '<c r="' . $cellRef . '" t="inlineStr"' . $styleAttr . '>'
-                    . '<is><t>' . $escaped . '</t></is>'
-                    . '</c>';
-            }
-
-            $xml .= '</row>';
-        }
-
-        $xml .= '</sheetData></worksheet>';
-        return $xml;
-    }
-
-    protected static function columnIndexToLetter(int $index): string
-    {
-        $letter = '';
-        while ($index >= 0) {
-            $letter = chr(($index % 26) + 65) . $letter;
-            $index = intdiv($index, 26) - 1;
-        }
-        return $letter;
-    }
 }
