@@ -491,6 +491,9 @@
 
                 form.addEventListener('submit', function (e) {
                     e.preventDefault();
+                    if (form.dataset.submitting === '1') return;
+                    form.dataset.submitting = '1';
+
                     form.querySelectorAll('.cf-error').forEach(el => {
                         el.textContent = '';
                         el.style.display = 'none';
@@ -547,6 +550,7 @@
                         }
                     })
                     .finally(function () {
+                        form.dataset.submitting = '0';
                         btn.disabled = false;
                         btn.textContent = origText;
                     });

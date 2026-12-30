@@ -14,11 +14,24 @@ class contactController extends Controller
      */
     public function index(Request $request)
     {
+        $query = Contact::query();
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'LIKE', "%{$search}%")
+                    ->orWhere('last_name', 'LIKE', "%{$search}%")
+                    ->orWhere('email', 'LIKE', "%{$search}%")
+                    ->orWhere('phone_number', 'LIKE', "%{$search}%")
+                    ->orWhere('location', 'LIKE', "%{$search}%")
+                    ->orWhere('message', 'LIKE', "%{$search}%");
+            });
+        }
+
         $perPage = (int) $request->input('per_page', 10);
         if (!in_array($perPage, [10, 25, 50, 100, 250, 500], true)) {
             $perPage = 10;
         }
-        $contacts = Contact::latest()->paginate($perPage)->withQueryString();
+        $contacts = $query->orderBy('id', 'desc')->paginate($perPage)->withQueryString();
         return view('admin.query.contacts', compact('contacts', 'perPage'));
     }
     /**

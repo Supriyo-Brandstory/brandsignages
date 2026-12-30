@@ -9,12 +9,17 @@
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 mt-2 gap-2">
                             <h5 class="card-title mb-0">All Contacts</h5>
                             <div class="d-flex flex-wrap align-items-center gap-2">
-                                <form action="{{ route('contacts.index') }}" method="GET" class="d-inline-flex align-items-center">
+                                <form action="{{ route('contacts.index') }}" method="GET" class="d-inline-flex align-items-center gap-2">
+                                    <input type="text" name="search" class="form-control form-control-sm" placeholder="Search contacts..." value="{{ request('search') }}">
                                     <select name="per_page" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()" title="Rows per page">
                                         @foreach ([10, 25, 50, 100, 250, 500] as $size)
                                             <option value="{{ $size }}" {{ ($perPage ?? 10) == $size ? 'selected' : '' }}>{{ $size }} / page</option>
                                         @endforeach
                                     </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+                                    @if (request('search'))
+                                        <a href="{{ route('contacts.index', ['per_page' => $perPage ?? 10]) }}" class="btn btn-sm btn-secondary">Clear</a>
+                                    @endif
                                 </form>
                                 <a href="{{ route('admin.enquiries.export-csv') }}" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-file-earmark-spreadsheet"></i> View Leads Sheet
@@ -36,7 +41,8 @@
                                     <th scope="col">Name</th>
                                     <th scope="col">Email</th>
                                     <th scope="col">Phone</th>
-                                    <th scope="col">Message</th>
+                                    <th scope="col">Location</th>
+                                    <th scope="col">Details / Message</th>
                                     <th scope="col">Monday CRM</th>
                                     <th scope="col">Received At</th>
                                     <th scope="col">Action</th>
@@ -52,7 +58,8 @@
                                         <td>{{ $contact->first_name }} {{ $contact->last_name }}</td>
                                         <td>{{ $contact->email }}</td>
                                         <td>{{ $contact->phone_number }}</td>
-                                        <td>{{ Str::limit($contact->message, 50) }}</td>
+                                        <td>{{ $contact->location ?: '—' }}</td>
+                                        <td>{{ Str::limit($contact->message, 60) }}</td>
                                         <td>
                                             @if ($contact->monday_sync_status === 'synced')
                                                 <span class="badge bg-success">Synced</span>
@@ -74,6 +81,7 @@
                                             data-phone="{{ $contact->phone_number }}"
                                             data-location="{{ $contact->location }}"
                                             data-message="{{ $contact->message }}"
+                                            data-monday="{{ $contact->monday_sync_status === 'synced' ? 'Synced (#' . $contact->monday_item_id . ')' : ucfirst($contact->monday_sync_status ?? 'pending') }}"
                                             data-received="{{ \Carbon\Carbon::parse($contact->created_at)->isoFormat('Do MMMM YYYY, h:mm A') }}"
                                             data-bs-toggle="modal" 
                                             data-bs-target="#contactModal">
@@ -113,7 +121,8 @@
                     <p><strong>Email:</strong> <span id="contact-email"></span></p>
                     <p><strong>Phone:</strong> <span id="contact-phone"></span></p>
                     <p><strong>Location:</strong> <span id="contact-location"></span></p>
-                    <p><strong>Message:</strong> <span id="contact-message"></span></p>
+                    <p><strong>Details / Message:</strong><br><span id="contact-message" style="white-space: pre-line;"></span></p>
+                    <p><strong>Monday CRM:</strong> <span id="contact-monday"></span></p>
                     <p><strong>Received At:</strong> <span id="contact-received"></span></p>
                 </div>
             </div>
@@ -134,6 +143,7 @@
                 let phone = $(this).data("phone");
                 let location = $(this).data("location");
                 let message = $(this).data("message");
+                let monday = $(this).data("monday");
                 let received = $(this).data("received");
 
                 $("#contact-name").text(name);
@@ -141,6 +151,7 @@
                 $("#contact-phone").text(phone);
                 $("#contact-location").text(location);
                 $("#contact-message").text(message);
+                $("#contact-monday").text(monday);
                 $("#contact-received").text(received);
             });
         });

@@ -849,6 +849,14 @@ class frontendController extends Controller
 
         $first_name = trim((string) $request->input('first_name', ''));
         $last_name  = trim((string) $request->input('last_name', ''));
+
+        if ($last_name === '' && $first_name !== '') {
+            $nameParts = preg_split('/\s+/', $first_name);
+            if (is_array($nameParts) && count($nameParts) > 1) {
+                $last_name = array_pop($nameParts);
+                $first_name = implode(' ', $nameParts);
+            }
+        }
         $email      = trim((string) $request->input('email', ''));
         $rawPhone   = trim((string) $request->input('phone_number', ''));
         $message    = trim((string) $request->input('message', ''));
@@ -897,7 +905,7 @@ class frontendController extends Controller
 
         $contact = Contact::create([
             'first_name'   => $first_name,
-            'last_name'    => $last_name ?: $companyOrBusiness,
+            'last_name'    => $last_name ?: null,
             'email'        => $email ?: null,
             'phone_number' => $rawPhone,
             'location'     => $location ?: null,
@@ -905,37 +913,70 @@ class frontendController extends Controller
         ]);
 
         $phoneDigits = preg_replace('/\D+/', '', $rawPhone);
-        if (strlen($phoneDigits) === 10 && preg_match('/^[6-9]/', $phoneDigits)) {
+        $cleanPhone = preg_replace('/[\s\-()]+/', '', $rawPhone);
+        if (strlen($phoneDigits) === 10) {
             $mondayPhone = [
                 'phone' => '+91' . $phoneDigits,
                 'countryShortName' => 'IN',
             ];
+        } elseif (str_starts_with($cleanPhone, '+')) {
+            $mondayPhone = $cleanPhone;
         } else {
-            $cleanPhone = preg_replace('/[\s\-()]+/', '', $rawPhone);
-            $mondayPhone = str_starts_with($cleanPhone, '+') ? $cleanPhone : $phoneDigits;
+            $mondayPhone = $phoneDigits;
         }
         $phone = $rawPhone;
 
-        $itemName = trim($first_name . ($last_name ? ' ' . $last_name : ($companyOrBusiness ? ' (' . $companyOrBusiness . ')' : '')));
+        $itemName = trim($first_name . ($last_name ? ' ' . $last_name : ''));
         if (empty($itemName)) {
             $itemName = 'New Lead - ' . ($phone ?: 'Website Inquiry');
         }
 
         $apiToken = 'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjczNTYxODA4MSwiYWFpIjoxMSwidWlkIjo3ODE2NDU5OCwiaWFkIjoiMjAyNi0xMi0yM1QwNDo0NzoyNy40MzJaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6MzAzMTc0NjksInJnbiI6ImFwc2UyIn0.aJqfDwQJG82XO9gAqkcdjZvtPF2mcOKpjznV1RzXH88';
 
+        $companyWebsite       = trim((string) $request->input('company_website', ''));
+        $natureOfBusiness     = trim((string) $request->input('nature_of_business', ''));
+        $yearsInBusiness      = trim((string) $request->input('years_in_business', ''));
+        $serviceableLocations = trim((string) $request->input('serviceable_locations', ''));
+        $budget               = trim((string) $request->input('budget', ''));
+
         $columnValues = [
+            "date_mm0r5x7b"      => ["date" => now()->format('Y-m-d')],
             "text_mm0rryke"      => $first_name,
-            "text_mm0rwxvf"      => $last_name ?: $companyOrBusiness,
+            "text_mm0rwxvf"      => $last_name,
             "phone_mm0ry4vs"     => $mondayPhone,
-            "long_text_mm0r8jx2" => $fullMessage,
+            "long_text_mm0r8jx2" => ["text" => $message ?: $fullMessage],
         ];
 
         if (!empty($email)) {
             $columnValues["email_mm0rwtqa"] = ["email" => $email, "text" => $email];
         }
+        if (!empty($companyOrBusiness)) {
+            $columnValues["text_mmahvh14"] = $companyOrBusiness;
+        }
+        if (!empty($location)) {
+            $columnValues["text_mmahq2s5"] = $location;
+        }
+        if (!empty($budget)) {
+            $columnValues["text_mmah9qae"] = $budget;
+        }
+        if (!empty($companyWebsite)) {
+            $columnValues["text_mmahaea2"] = $companyWebsite;
+        }
+        if (!empty($natureOfBusiness)) {
+            $columnValues["text_mmahzxrn"] = $natureOfBusiness;
+        }
+        if (!empty($yearsInBusiness)) {
+            $columnValues["text_mmahdg1s"] = $yearsInBusiness;
+        }
+        if (!empty($serviceableLocations)) {
+            $columnValues["text_mmahvx7q"] = $serviceableLocations;
+        }
 
         $boardId = '5026737339';
-        $groupId = 'topics';
+        $groupId = match ($formType) {
+            'partner' => 'group_mmahwr8x', // Business
+            default   => 'topics',         // Inbound Leads (Project Enquiry & general)
+        };
 
         $mutation = 'mutation ($boardId: ID!, $groupId: String!, $itemName: String!, $columnValues: JSON!) {
             create_item (
@@ -986,6 +1027,36 @@ class frontendController extends Controller
         }
 
         curl_close($ch);
+
+        if ($mondayItemId && !empty($uploadedFilePaths)) {
+            foreach ($uploadedFilePaths as $filePath) {
+                if (file_exists($filePath)) {
+                    $fileQuery = 'mutation ($file: File!) { add_file_to_column (item_id: ' . $mondayItemId . ', column_id: "file_mmahy7tx", file: $file) { id } }';
+                    $fch = curl_init('https://api.monday.com/v2/file');
+                    curl_setopt($fch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt($fch, CURLOPT_POST, true);
+                    curl_setopt($fch, CURLOPT_HTTPHEADER, [
+                        'API-Version: 2024-10',
+                        'Authorization: ' . $apiToken,
+                    ]);
+                    curl_setopt($fch, CURLOPT_POSTFIELDS, [
+                        'query' => $fileQuery,
+                        'map'   => json_encode(['image' => 'variables.file']),
+                        'image' => new \CURLFile($filePath, mime_content_type($filePath) ?: 'application/octet-stream', basename($filePath)),
+                    ]);
+                    $fResp = curl_exec($fch);
+                    if (curl_errno($fch)) {
+                        Log::error('Monday Portfolio Upload Curl Error: ' . curl_error($fch));
+                    } else {
+                        $fDecoded = json_decode($fResp, true);
+                        if (isset($fDecoded['errors'])) {
+                            Log::error('Monday Portfolio Upload Error: ' . print_r($fDecoded['errors'], true));
+                        }
+                    }
+                    curl_close($fch);
+                }
+            }
+        }
 
         $contact->update([
             'monday_item_id' => $mondayItemId,
